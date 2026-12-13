@@ -46,7 +46,15 @@ SPORT_CHANNEL_KEYWORDS = (
     "eurosport", "viaplay", "viasat", "v sport", "vsport",
 )
 
-# Regler för dina 4 huvudligor (visas i snabbfiltren & markeras i guld)
+LA_LIGA_CLUB_PATTERN = (
+    r"\b(barcelona|fc\s+barcelona|real\s+madrid|atl[eé]tico(?:\s+de)?\s+madrid|"
+    r"sevilla|real\s+sociedad|athletic\s+(?:club|bilbao)|villarreal|"
+    r"real\s+betis|valencia|celta\s+(?:de\s+)?vigo|mallorca|osasuna|"
+    r"getafe|girona|espanyol|rayo\s+vallecano|alav[eé]s|las\s+palmas|"
+    r"legan[eé]s|valladolid|real\s+valladolid|elche|levante|oviedo|real\s+oviedo)\b"
+)
+
+# Regler för huvudligor (visas i snabbfiltren & markeras i guld)
 LEAGUE_PATTERNS = {
     "Premier League": [
         r"\bpremier\s+league\b",
@@ -58,6 +66,14 @@ LEAGUE_PATTERNS = {
         r"\buefa\s+champions\b",
         r"\bcl-studion\b",
         r"\bucl\b",
+    ],
+    "La Liga": [
+        r"\bla\s*liga\b",
+        r"\bspansk(?:a)?\s+la\s*liga\b",
+        r"\bspansk\s+fotboll\b",
+        r"\bprimera\s+divisi[oó]n\b",
+        r"\bcopa\s+del\s+rey\b",
+        r"\bsupercopa\s+de\s+espa[nñ]a\b",
     ],
     "SHL": [
         r"\bshl\b",
@@ -85,6 +101,9 @@ EXTRA_FOOTBALL_LEAGUES = {
         r"\bspansk(?:a)?\s+la\s*liga\b",
         r"\bspansk\s+fotboll\b",
         r"\bprimera\s+divisi[oó]n\b",
+        r"\bcopa\s+del\s+rey\b",
+        r"\bsupercopa\s+de\s+espa[nñ]a\b",
+        LA_LIGA_CLUB_PATTERN,
     ],
     "Allsvenskan": [
         r"\bfotbollsallsvenskan\b",
@@ -132,8 +151,8 @@ GENERAL_SPORT_KEYWORDS = (
     "tennis", "skidor", "skidskytte", "alpint", "handboll", "innebandy",
     "motorsport", "formel 1", "f1", "golf", "friidrott", "bandy",
     "basket", "nfl", "nhl", "nba", "allsvenskan", "superettan",
-    "europa league", "conference league", "la liga", "serie a",
-    "bundesliga", "ligue 1", "primeira liga", "eredivisie", "championship",
+    "europa league", "conference league", "la liga", "spansk fotboll",
+    "serie a", "bundesliga", "ligue 1", "primeira liga", "eredivisie", "championship",
 )
 
 # Öppna ESPN-flöden (komplement/reserv för fotboll i Europa & Sverige)
@@ -824,7 +843,7 @@ def detect_sport_and_leagues(title: str, desc: str, categories: list, channel_na
     """
     Returnerar:
     - is_sport: True om programmet är sport
-    - sport_tags: matchade huvudligor (Premier League, Champions League, SHL, HockeyAllsvenskan)
+    - sport_tags: matchade huvudligor (Premier League, Champions League, La Liga, SHL, HockeyAllsvenskan)
     - match_leagues: alla identifierade ligor (inkl. Serie A, La Liga, Allsvenskan, Bundesliga m.fl.) för lagkoppling
     """
     text = f"{title} {desc} {' '.join(categories)}".lower()
@@ -841,6 +860,9 @@ def detect_sport_and_leagues(title: str, desc: str, categories: list, channel_na
             if league not in match_leagues:
                 match_leagues.append(league)
 
+    if "La Liga" in match_leagues and "La Liga" not in sport_tags:
+        sport_tags.append("La Liga")
+
     is_sport = bool(match_leagues)
     if not is_sport:
         cat_text = " ".join(categories).lower()
@@ -850,7 +872,10 @@ def detect_sport_and_leagues(title: str, desc: str, categories: list, channel_na
             or any(k in ch_low for k in SPORT_CHANNEL_KEYWORDS)
             or any(
                 re.search(rf"\b{re.escape(k)}\b", text)
-                for k in ("fotboll", "ishockey", "hockey", "premier league", "champions league", "shl", "nhl", "serie a", "la liga", "bundesliga", "ligue 1")
+                for k in (
+                    "fotboll", "ishockey", "hockey", "premier league", "champions league",
+                    "shl", "nhl", "serie a", "la liga", "spansk fotboll", "bundesliga", "ligue 1"
+                )
             )
         ):
             is_sport = True
@@ -867,35 +892,65 @@ def fetch_fixturedownload_fixtures(window_start: datetime, window_end: datetime)
     cal_year = window_start.year
 
     feeds = {
-        "Premier League": f"https://fixturedownload.com/feed/json/epl-{season_year}",
-        "Champions League": f"https://fixturedownload.com/feed/json/champions-league-{season_year}",
-        "Serie A": f"https://fixturedownload.com/feed/json/serie-a-{season_year}",
-        "La Liga": f"https://fixturedownload.com/feed/json/la-liga-{season_year}",
-        "Allsvenskan": f"https://fixturedownload.com/feed/json/allsvenskan-{cal_year}",
-        "Bundesliga": f"https://fixturedownload.com/feed/json/bundesliga-{season_year}",
-        "Ligue 1": f"https://fixturedownload.com/feed/json/ligue-1-{season_year}",
-        "Primeira Liga": f"https://fixturedownload.com/feed/json/primeira-liga-{season_year}",
-        "Europa League": f"https://fixturedownload.com/feed/json/europa-league-{season_year}",
-        "Championship": f"https://fixturedownload.com/feed/json/championship-{season_year}",
-        "Eredivisie": f"https://fixturedownload.com/feed/json/eredivisie-{season_year}",
-        "NHL": f"https://fixturedownload.com/feed/json/nhl-{season_year}",
+        "Premier League": [
+            f"https://fixturedownload.com/feed/json/epl-{season_year}",
+        ],
+        "Champions League": [
+            f"https://fixturedownload.com/feed/json/champions-league-{season_year}",
+        ],
+        "Serie A": [
+            f"https://fixturedownload.com/feed/json/serie-a-{season_year}",
+        ],
+        "La Liga": [
+            f"https://fixturedownload.com/feed/json/la-liga-{season_year}",
+            f"https://fixturedownload.com/feed/json/la-liga-{season_year}-{season_year + 1}",
+        ],
+        "Allsvenskan": [
+            f"https://fixturedownload.com/feed/json/allsvenskan-{cal_year}",
+        ],
+        "Bundesliga": [
+            f"https://fixturedownload.com/feed/json/bundesliga-{season_year}",
+        ],
+        "Ligue 1": [
+            f"https://fixturedownload.com/feed/json/ligue-1-{season_year}",
+        ],
+        "Primeira Liga": [
+            f"https://fixturedownload.com/feed/json/primeira-liga-{season_year}",
+        ],
+        "Europa League": [
+            f"https://fixturedownload.com/feed/json/europa-league-{season_year}",
+        ],
+        "Championship": [
+            f"https://fixturedownload.com/feed/json/championship-{season_year}",
+        ],
+        "Eredivisie": [
+            f"https://fixturedownload.com/feed/json/eredivisie-{season_year}",
+        ],
+        "NHL": [
+            f"https://fixturedownload.com/feed/json/nhl-{season_year}",
+        ],
     }
 
     min_dt = window_start - timedelta(days=21)
     max_dt = window_end + timedelta(days=1)
     fixtures = []
 
-    for league_name, url in feeds.items():
-        try:
-            resp = http.get(url, timeout=12)
-            if resp.status_code == 404:
-                continue
-            resp.raise_for_status()
-            rows = resp.json()
-            if not isinstance(rows, list):
-                continue
-        except Exception as exc:
-            print(f"  [Info] FixtureDownload ej tillgänglig för {league_name}: {exc}")
+    for league_name, urls in feeds.items():
+        rows = None
+        for url in urls:
+            try:
+                resp = http.get(url, timeout=12)
+                if resp.status_code == 404:
+                    continue
+                resp.raise_for_status()
+                parsed = resp.json()
+                if isinstance(parsed, list) and parsed:
+                    rows = parsed
+                    break
+            except Exception as exc:
+                print(f"  [Info] FixtureDownload ej tillgänglig för {league_name} ({url}): {exc}")
+
+        if not rows:
             continue
 
         added = 0
@@ -1233,8 +1288,16 @@ def _extract_nhl_api_games(data: dict, min_dt: datetime, max_dt: datetime) -> li
             a_place = (a_obj.get("placeName") or {}).get("default") or ""
             a_common = (a_obj.get("commonName") or {}).get("default") or ""
 
-            home = f"{h_place} {h_common}".strip() if (h_place and h_common and h_place.lower() not in h_common.lower()) else (h_common or h_place)
-            away = f"{a_place} {a_common}".strip() if (a_place and a_common and a_place.lower() not in a_common.lower()) else (a_common or a_place)
+            home = (
+                f"{h_place} {h_common}".strip()
+                if (h_place and h_common and h_place.lower() not in h_common.lower())
+                else (h_common or h_place)
+            )
+            away = (
+                f"{a_place} {a_common}".strip()
+                if (a_place and a_common and a_place.lower() not in a_common.lower())
+                else (a_common or a_place)
+            )
             venue = (g.get("venue") or {}).get("default") or ""
 
             if home and away:
@@ -1256,7 +1319,6 @@ def fetch_nhl_fixtures(window_start: datetime, window_end: datetime) -> list:
     max_dt = window_end + timedelta(days=1)
     fixtures = []
 
-    # api-web.nhle.com returnerar 7 dagar framåt per anrop -> anropa i 7-dagarssteg
     cur = min_dt
     while cur <= max_dt:
         date_str = cur.strftime("%Y-%m-%d")
@@ -1319,12 +1381,12 @@ def format_enriched_title(orig_title: str, suffix: str) -> str:
     is_live = bool(re.match(r"^live\s*:", t, flags=re.IGNORECASE))
     t = re.sub(r"^live\s*:\s*", "", t, flags=re.IGNORECASE)
     t = re.sub(r"^(fotboll|damfotboll|ishockey)\s*:\s*", "", t, flags=re.IGNORECASE)
-    # Kortare, renare liganamn
     replacements = [
         (r"^engelska\s+premier\s+league$", "Premier League"),
         (r"^uefa\s+champions\s+league$", "Champions League"),
         (r"^italienska\s+serie\s+a$", "Serie A"),
         (r"^spanska\s+la\s*liga$", "La Liga"),
+        (r"^spansk\s+fotboll$", "La Liga"),
         (r"^tyska\s+bundesliga$", "Bundesliga"),
         (r"^franska\s+ligue\s+1$", "Ligue 1"),
         (r"^portugisiska\s+primeira\s+liga$", "Primeira Liga"),
