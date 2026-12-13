@@ -1,0 +1,3231 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What to watch – Din bio- & filmkvällsguide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Outfit"', 'system-ui', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cinema: {
+              bg: '#07070c',
+              surface: '#11111a',
+              card: '#151521',
+              gold: '#f5b942',
+              goldLight: '#ffd670',
+              velvet: '#9f1239',
+              crimson: '#e11d48',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-base: #0b1120;
+      --bg-mesh:
+        radial-gradient(ellipse 75% 50% at 15% -10%, rgba(56, 189, 248, 0.22), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% -5%, rgba(99, 102, 241, 0.24), transparent 60%),
+        radial-gradient(ellipse 60% 45% at 50% 105%, rgba(236, 72, 153, 0.12), transparent 65%);
+      --surface-header: rgba(11, 17, 32, 0.82);
+      --surface-panel: rgba(20, 30, 51, 0.76);
+      --surface-card-top: rgba(26, 38, 64, 0.92);
+      --surface-card-bot: rgba(15, 23, 42, 0.96);
+      --surface-input: rgba(30, 41, 59, 0.75);
+      --surface-sticky: rgba(15, 23, 42, 0.96);
+      --surface-sticky-head: #0f172a;
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-primary: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --shadow-panel: 0 18px 44px -18px rgba(2, 6, 23, 0.65);
+      --gantt-grid: rgba(148, 163, 184, 0.12);
+      --gantt-half: rgba(148, 163, 184, 0.06);
+      --scroll-track: #0b1120;
+      --scroll-thumb: #334155;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #f1f5f9;
+      --bg-mesh:
+        radial-gradient(ellipse 80% 50% at 10% -10%, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(ellipse 75% 50% at 90% -5%, rgba(99, 102, 241, 0.16), transparent 55%),
+        radial-gradient(ellipse 60% 45% at 50% 105%, rgba(244, 63, 94, 0.08), transparent 60%);
+      --surface-header: rgba(255, 255, 255, 0.86);
+      --surface-panel: rgba(255, 255, 255, 0.88);
+      --surface-card-top: #ffffff;
+      --surface-card-bot: #f8fafc;
+      --surface-input: #f8fafc;
+      --surface-sticky: rgba(255, 255, 255, 0.96);
+      --surface-sticky-head: #f8fafc;
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+      --accent-glow: rgba(79, 70, 229, 0.25);
+      --shadow-panel: 0 12px 32px -12px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --gantt-grid: rgba(15, 23, 42, 0.10);
+      --gantt-half: rgba(15, 23, 42, 0.05);
+      --scroll-track: #e2e8f0;
+      --scroll-thumb: #94a3b8;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Diskret modern topp-accentlinje */
+    .film-strip-bar {
+      height: 3px;
+      background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #ec4899 100%);
+      opacity: 0.95;
+    }
+
+    .projector-beam {
+      display: none;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface-header);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* Glaspaneler */
+    .glass-panel {
+      background: var(--surface-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-panel);
+    }
+
+    /* Filmkort */
+    .movie-card {
+      background: linear-gradient(180deg, var(--surface-card-top) 0%, var(--surface-card-bot) 100%);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-panel);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+      animation: cardFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .movie-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 22px 42px -16px rgba(2, 6, 23, 0.45), 0 0 24px -6px var(--accent-glow);
+    }
+
+    .movie-card .poster-img {
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .movie-card:hover .poster-img {
+      transform: scale(1.05);
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .view-enter {
+      animation: viewFade 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes viewFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Modern primärknapp (Cyan -> Indigo) */
+    .btn-gold {
+      background: var(--accent-primary);
+      color: #ffffff !important;
+      box-shadow: 0 8px 22px -8px var(--accent-glow);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-gold:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -6px var(--accent-glow);
+    }
+    .btn-gold:active {
+      transform: translateY(0);
+    }
+
+    /* IMDb-slider */
+    input[type="range"].cinema-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #6366f1);
+      outline: none;
+    }
+    input[type="range"].cinema-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #6366f1;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.5);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].cinema-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Laddnings-skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, rgba(148,163,184,0.08) 25%, rgba(148,163,184,0.18) 50%, rgba(148,163,184,0.08) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .spin-reel {
+      display: inline-block;
+      animation: reelSpin 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes reelSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(200deg) scale(1.25); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Gantt-schema (TV-tablå) */
+    .gantt-scroll {
+      overflow-x: auto;
+      scrollbar-width: auto;
+      scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+      cursor: grab;
+    }
+    .gantt-scroll.is-dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .gantt-scroll::-webkit-scrollbar {
+      height: 12px;
+    }
+    .gantt-scroll::-webkit-scrollbar-thumb {
+      background: var(--scroll-thumb);
+      border-radius: 999px;
+      border: 2px solid var(--scroll-track);
+    }
+    .gantt-row {
+      position: relative;
+      height: 60px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .gantt-row:hover {
+      background: rgba(56, 189, 248, 0.04);
+    }
+    .gantt-sticky-col {
+      background: var(--surface-sticky);
+      border-right: 1px solid var(--border-subtle);
+    }
+    .gantt-sticky-head {
+      background: var(--surface-sticky-head);
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .gantt-block {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      border-radius: 10px;
+      padding: 5px 9px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .gantt-block:hover {
+      filter: brightness(1.09);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -8px rgba(2, 6, 23, 0.45);
+      z-index: 15;
+    }
+    .gantt-now-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, #f43f5e 0%, rgba(244, 63, 94, 0.55) 100%);
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.7);
+      pointer-events: none;
+      z-index: 18;
+    }
+    .gantt-now-dot {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: #f43f5e;
+      box-shadow: 0 0 10px rgba(244, 63, 94, 0.9);
+    }
+
+    /* Semantiska blockfärger för Gantt (Mörkt läge) */
+    .gantt-league {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24) 0%, rgba(217, 119, 6, 0.16) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.50);
+      border-left: 3px solid #fbbf24;
+      color: #fef3c7;
+    }
+    .gantt-sport {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22) 0%, rgba(16, 185, 129, 0.18) 100%);
+      border: 1px solid rgba(45, 212, 191, 0.45);
+      border-left: 3px solid #2dd4bf;
+      color: #ecfeff;
+    }
+    .gantt-other {
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-left: 3px solid #64748b;
+      color: #e2e8f0;
+    }
+    .gantt-live-accent {
+      border-left: 4px solid #f43f5e !important;
+      box-shadow: 0 0 14px -4px rgba(244, 63, 94, 0.45);
+    }
+
+    /* === LJUST TEMA (NORDIC LIGHT) OVERRIDES === */
+    [data-theme="light"] .gantt-league {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 1px solid #f59e0b;
+      border-left: 3px solid #d97706;
+      color: #78350f;
+    }
+    [data-theme="light"] .gantt-sport {
+      background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+      border: 1px solid #14b8a6;
+      border-left: 3px solid #0d9488;
+      color: #134e4a;
+    }
+    [data-theme="light"] .gantt-other {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid #64748b;
+      color: #1e293b;
+    }
+
+    [data-theme="light"] .text-white { color: #0f172a !important; }
+    [data-theme="light"] .text-slate-100 { color: #0f172a !important; }
+    [data-theme="light"] .text-slate-200 { color: #1e293b !important; }
+    [data-theme="light"] .text-slate-300 { color: #334155 !important; }
+    [data-theme="light"] .text-slate-400 { color: #64748b !important; }
+    [data-theme="light"] .text-amber-200,
+    [data-theme="light"] .text-amber-200\/95,
+    [data-theme="light"] .text-amber-300 { color: #b45309 !important; }
+    [data-theme="light"] .text-amber-400,
+    [data-theme="light"] .text-amber-400\/90 { color: #0284c7 !important; }
+    [data-theme="light"] .text-emerald-200 { color: #065f46 !important; }
+    [data-theme="light"] .text-emerald-400 { color: #059669 !important; }
+    [data-theme="light"] .text-rose-200,
+    [data-theme="light"] .text-rose-300 { color: #be123c !important; }
+
+    [data-theme="light"] .bg-\[\#141422\],
+    [data-theme="light"] .bg-\[\#090910\]\/80,
+    [data-theme="light"] .bg-\[\#0c0c16\] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    [data-theme="light"] .bg-white\/\[0\.04\],
+    [data-theme="light"] .bg-white\/\[0\.05\],
+    [data-theme="light"] .bg-white\/\[0\.06\],
+    [data-theme="light"] .bg-white\/\[0\.08\] {
+      background-color: rgba(15, 23, 42, 0.05) !important;
+    }
+    [data-theme="light"] .border-white\/10,
+    [data-theme="light"] .border-white\/15,
+    [data-theme="light"] .border-white\/5,
+    [data-theme="light"] .border-white\/\[0\.06\] {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    [data-theme="light"] .btn-gold,
+    [data-theme="light"] .btn-gold *,
+    [data-theme="light"] .tab-active {
+      color: #ffffff !important;
+    }
+    [data-theme="light"] .brand-title {
+      background-image: linear-gradient(90deg, #0284c7 0%, #4f46e5 100%) !important;
+    }
+    [data-theme="light"] #toast {
+      background-color: #ffffff !important;
+      color: #0f172a !important;
+      border-color: rgba(79, 70, 229, 0.35) !important;
+    }
+  
+    /* === MOBILLÄGE (DYNAMISKT PÅ SMALA SKÄRMAR + MANUELL VÄXLARE) === */
+    .mobile-mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.375rem 0.65rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-subtle);
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .mobile-mode-pill:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: var(--text-primary);
+    }
+    .mobile-mode-pill.is-active {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      border-color: transparent;
+      color: #ffffff !important;
+      box-shadow: 0 6px 18px -6px var(--accent-glow);
+    }
+
+    @media (max-width: 768px) {
+      html:not([data-mobile="off"]) body {
+        padding-bottom: 5rem;
+        font-size: 15px;
+      }
+      html:not([data-mobile="off"]) .app-header > div {
+        flex-wrap: nowrap !important;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        gap: 0.5rem;
+      }
+      html:not([data-mobile="off"]) .app-header nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 40;
+        border-radius: 0;
+        border-left: 0;
+        border-right: 0;
+        border-top: 1px solid var(--border-strong);
+        background: var(--surface-sticky);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 0.2rem;
+        box-shadow: 0 -10px 30px -12px rgba(2, 6, 23, 0.55);
+      }
+      html:not([data-mobile="off"]) .app-header nav button {
+        padding: 0.4rem 0.15rem !important;
+        font-size: 0.68rem !important;
+        line-height: 1.15;
+        text-align: center;
+        border-radius: 0.6rem;
+        white-space: normal !important;
+      }
+      html:not([data-mobile="off"]) #tvBoxSelect {
+        max-width: 92px;
+      }
+      html:not([data-mobile="off"]) .glass-panel {
+        padding: 1rem !important;
+        border-radius: 1rem !important;
+      }
+      html:not([data-mobile="off"]) section h2 {
+        font-size: 1.5rem !important;
+      }
+      html:not([data-mobile="off"]) #tvLeaguePills,
+      html:not([data-mobile="off"]) #tvSportGenrePills {
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        padding-bottom: 0.25rem;
+        scrollbar-width: none;
+        max-width: 100%;
+      }
+      html:not([data-mobile="off"]) #tvLeaguePills::-webkit-scrollbar,
+      html:not([data-mobile="off"]) #tvSportGenrePills::-webkit-scrollbar {
+        display: none;
+      }
+      html:not([data-mobile="off"]) #tvLeaguePills button,
+      html:not([data-mobile="off"]) #tvSportGenrePills button {
+        flex: 0 0 auto;
+      }
+      html:not([data-mobile="off"]) .gantt-sticky-col {
+        width: 7.25rem !important;
+        padding-left: 0.5rem !important;
+        padding-right: 0.5rem !important;
+      }
+    }
+
+    html[data-mobile="on"] body {
+      padding-bottom: 5rem;
+      font-size: 15px;
+    }
+    html[data-mobile="on"] .app-header > div {
+      flex-wrap: nowrap !important;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      gap: 0.5rem;
+    }
+    html[data-mobile="on"] .app-header nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      border-radius: 0;
+      border-left: 0;
+      border-right: 0;
+      border-top: 1px solid var(--border-strong);
+      background: var(--surface-sticky);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      padding: 0.35rem 0.4rem calc(0.35rem + env(safe-area-inset-bottom));
+      display: grid !important;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.2rem;
+      box-shadow: 0 -10px 30px -12px rgba(2, 6, 23, 0.55);
+    }
+    html[data-mobile="on"] .app-header nav button {
+      padding: 0.4rem 0.15rem !important;
+      font-size: 0.68rem !important;
+      line-height: 1.15;
+      text-align: center;
+      border-radius: 0.6rem;
+      white-space: normal !important;
+    }
+    html[data-mobile="on"] #tvBoxSelect {
+      max-width: 92px;
+    }
+    html[data-mobile="on"] .glass-panel {
+      padding: 1rem !important;
+      border-radius: 1rem !important;
+    }
+    html[data-mobile="on"] section h2 {
+      font-size: 1.5rem !important;
+    }
+    html[data-mobile="on"] #tvLeaguePills,
+    html[data-mobile="on"] #tvSportGenrePills {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+    html[data-mobile="on"] #tvLeaguePills::-webkit-scrollbar,
+    html[data-mobile="on"] #tvSportGenrePills::-webkit-scrollbar {
+      display: none;
+    }
+    html[data-mobile="on"] #tvLeaguePills button,
+    html[data-mobile="on"] #tvSportGenrePills button {
+      flex: 0 0 auto;
+    }
+    html[data-mobile="on"] .gantt-sticky-col {
+      width: 7.25rem !important;
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+  </style>
+</head>
+<body class="text-slate-100 min-h-screen font-sans antialiased selection:bg-amber-400/30 selection:text-amber-200">
+
+  <!-- Ambient bioprojektor -->
+  <div class="projector-beam"></div>
+
+  <!-- Filmremsa allra högst upp -->
+  <div class="film-strip-bar w-full relative z-30"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-20 app-header backdrop-blur-xl">
+    <div class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3">
+      <div class="flex flex-wrap lg:flex-nowrap items-center gap-3.5 min-w-0">
+        <!-- Logotyp -->
+        <button onclick="switchTab('catalog')" class="flex items-center gap-2.5 text-left group shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 via-indigo-500 to-fuchsia-500 p-[1.5px] shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition">
+            <div class="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center text-base">
+              🍿
+            </div>
+          </div>
+          <div class="leading-tight">
+            <h1 class="brand-title font-display text-lg xl:text-xl font-extrabold tracking-tight bg-gradient-to-r from-sky-300 via-indigo-300 to-fuchsia-300 bg-clip-text text-transparent whitespace-nowrap">
+              What to watch
+            </h1>
+            <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400 whitespace-nowrap">Streaming & Live-sport • SE</p>
+          </div>
+        </button>
+
+        <!-- Flikar -->
+        <nav class="flex flex-wrap lg:flex-nowrap bg-white/[0.04] p-1 rounded-xl border border-white/10 text-xs xl:text-sm gap-0.5">
+          <button id="tabCatalog" onclick="switchTab('catalog')"
+            class="px-2.5 xl:px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap transition">
+            🏆 Topplista
+          </button>
+          <button id="tabInspo" onclick="switchTab('inspo')"
+            class="px-2.5 xl:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+            🎲 Vad ska jag se?
+          </button>
+          <button id="tabSearch" onclick="switchTab('search')"
+            class="px-2.5 xl:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+            🔍 Sök allt
+          </button>
+          <button id="tabTv" onclick="switchTab('tv')"
+            class="px-2.5 xl:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+            📺 TV-tablå
+          </button>
+          <button id="tabMatches" onclick="switchTab('matches')"
+            class="px-2.5 xl:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap transition">
+            🏟️ Live-matcher
+          </button>
+        </nav>
+      </div>
+
+      <!-- Höger: Google TV-väljare + Inställningar -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-1.5"
+             title="Välj vilken Google TV-box filmer ska öppnas på">
+          <span id="tvStatusDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+          <span class="text-xs sm:text-sm">📺</span>
+          <select id="tvBoxSelect"
+            class="bg-[#141422] text-slate-200 text-xs font-medium focus:outline-none rounded-md pr-1 max-w-[125px] cursor-pointer">
+            <option value="">Ingen TV-brygga</option>
+          </select>
+        </div>
+
+        <button id="mobileToggleBtn" onclick="cycleMobileLayoutMode()" title="Växla mobilläge (Auto / På / Av)"
+          class="mobile-mode-pill">
+          <span>📱</span>
+          <span id="mobileToggleLabel">Auto</span>
+        </button>
+
+        <button id="themeToggleBtn" onclick="toggleTheme()" title="Växla mellan ljust och mörkt tema"
+          class="inline-flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-sky-400/50 text-slate-200 font-medium px-2.5 py-1.5 rounded-xl text-xs xl:text-sm whitespace-nowrap transition">
+          <span id="themeToggleIcon">☀️</span>
+          <span id="themeToggleLabel" class="hidden 2xl:inline">Ljust</span>
+        </button>
+
+        <button onclick="openSettings()" title="Inställningar"
+          class="inline-flex items-center gap-1.5 bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-sky-400/50 text-slate-200 font-medium px-2.5 xl:px-3 py-1.5 rounded-xl text-xs xl:text-sm whitespace-nowrap transition">
+          <span>⚙️</span>
+          <span class="hidden xl:inline">Inställningar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 pb-16">
+    <!-- VY 1: TOPPLISTA (FRÅN SUPABASE) -->
+    <section id="catalogView" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 view-enter">
+      <!-- Kompakt bio-intro -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90 mb-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+            På dina streamingtjänster ikväll
+          </span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            Kvällens bästa filmer & serier
+          </h2>
+        </div>
+        <button onclick="switchTab('inspo'); setTimeout(pickRandomTip, 80);"
+          class="btn-gold inline-flex items-center justify-center gap-2 font-bold px-5 py-2.5 rounded-xl text-sm self-start md:self-auto">
+          <span>🎲</span> Slumpa filmkväll
+        </button>
+      </div>
+
+      <!-- Filterpanel -->
+      <div class="glass-panel p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <div class="relative">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+          <input id="searchInput" type="text" placeholder="Sök titel..."
+            class="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-8 pr-3 py-2.5 text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition" />
+        </div>
+
+        <select id="typeFilter" class="bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+          <option value="all">Alla (Film & Serie)</option>
+          <option value="movie">Endast Filmer</option>
+          <option value="tv">Endast Serier</option>
+        </select>
+
+        <select id="genreFilter" class="bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+          <option value="all">Alla genrer</option>
+        </select>
+
+        <select id="providerFilter" class="bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+          <option value="all">Alla tjänster</option>
+        </select>
+
+        <select id="ratingFilter" class="bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+          <option value="0">Alla IMDb-betyg</option>
+          <option value="6.5">IMDb 6.5+</option>
+          <option value="7.0" selected>IMDb 7.0+</option>
+          <option value="7.5">IMDb 7.5+</option>
+          <option value="8.0">IMDb 8.0+</option>
+        </select>
+
+        <select id="sortFilter" class="bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+          <option value="rating">Sortera: Högst IMDb</option>
+          <option value="date">Sortera: Nyast först</option>
+        </select>
+      </div>
+
+      <div class="flex items-center justify-between mt-5 mb-3">
+        <div id="countInfo" class="text-slate-400 text-sm">Laddar kvällens repertoar...</div>
+      </div>
+
+      <!-- Kort-grid -->
+      <div id="mediaGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5"></div>
+
+      <!-- Visa fler (Topplista) -->
+      <div id="catalogMoreWrap" class="hidden text-center mt-8">
+        <button type="button" onclick="loadMoreCatalog()"
+          class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-amber-400/50 text-amber-200 font-semibold text-sm px-7 py-3 rounded-xl transition">
+          Visa fler titlar
+        </button>
+      </div>
+    </section>
+
+    <!-- VY 2: VAD SKA JAG SE? (INSPIRATION, GENRE, BETYG & FRITEXT) -->
+    <section id="inspoView" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 hidden space-y-7 view-enter">
+      <div class="glass-panel p-6 sm:p-7 rounded-2xl space-y-6 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-amber-500/10 blur-3xl pointer-events-none"></div>
+
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90">Filmkvälls-roulette</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+            Vet du inte vad du ska se ikväll?
+          </h2>
+          <p class="text-sm text-slate-400 mt-1">
+            Skriv vad du är sugen på med egna ord, välj IMDb-betyg och genrer – eller låt oss slumpa fram kvällens huvudfilm.
+          </p>
+        </div>
+
+        <!-- Fritext -->
+        <div>
+          <label for="inspoText" class="block text-xs uppercase tracking-[0.14em] text-slate-400 font-semibold mb-2">
+            Fritext (tema, handling, nyckelord eller titel)
+          </label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-amber-400/80">✨</span>
+            <input id="inspoText" type="text"
+              placeholder="T.ex. rymden, polis, mord, hämnd, andra världskriget, agent, dystopi..."
+              class="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-11 pr-4 py-3 text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition" />
+          </div>
+        </div>
+
+        <!-- Typ, Tjänst & IMDb-reglage -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
+          <div>
+            <span class="block text-xs uppercase tracking-[0.14em] text-slate-400 font-semibold mb-2">Format</span>
+            <div class="grid grid-cols-3 bg-white/[0.04] p-1 rounded-xl border border-white/10 text-sm">
+              <button type="button" onclick="setInspoType('all')" id="inspoTypeAll"
+                class="py-2 rounded-lg font-semibold transition">Båda</button>
+              <button type="button" onclick="setInspoType('movie')" id="inspoTypeMovie"
+                class="py-2 rounded-lg font-medium transition">Film</button>
+              <button type="button" onclick="setInspoType('tv')" id="inspoTypeTv"
+                class="py-2 rounded-lg font-medium transition">Serie</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="inspoProvider" class="block text-xs uppercase tracking-[0.14em] text-slate-400 font-semibold mb-2">Streamingtjänst</label>
+            <select id="inspoProvider" class="w-full bg-[#141422] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+              <option value="all">Alla mina tjänster</option>
+            </select>
+          </div>
+
+          <div class="bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5">
+            <div class="flex justify-between items-center mb-2">
+              <label for="inspoRating" class="text-xs uppercase tracking-[0.14em] text-slate-400 font-semibold">Lägsta IMDb</label>
+              <span id="inspoRatingVal" class="text-sm font-bold text-amber-400">★ 7.0+</span>
+            </div>
+            <input id="inspoRating" type="range" min="5.0" max="9.0" step="0.1" value="7.0"
+              class="w-full cinema-slider" />
+          </div>
+        </div>
+
+        <!-- Klickbara genrer -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs uppercase tracking-[0.14em] text-slate-400 font-semibold">Välj genrer (klicka för att kombinera)</span>
+            <button type="button" onclick="clearInspoFilters()" class="text-xs text-slate-400 hover:text-amber-300 transition">
+              ✕ Rensa alla filter
+            </button>
+          </div>
+          <div id="inspoGenres" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Knappar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/10">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="pickRandomTip()"
+              class="btn-gold inline-flex items-center gap-2 font-bold px-6 py-3 rounded-xl text-sm">
+              <span id="diceIcon">🎲</span> Slumpa kvällens tips
+            </button>
+            <span id="inspoCount" class="text-sm text-slate-400"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slumpat huvudtips (Bio-Spotlight) -->
+      <div id="spotlightBox" class="hidden"></div>
+
+      <!-- Tomt resultat -->
+      <div id="inspoEmptyHint" class="hidden glass-panel rounded-2xl p-8 text-center space-y-3">
+        <div class="text-3xl">🎞️</div>
+        <p class="text-slate-300 text-sm">Inga titlar i din katalog matchade exakt dina val.</p>
+        <div class="flex justify-center gap-3 pt-1">
+          <button onclick="clearInspoFilters()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium transition">
+            Nollställ filter
+          </button>
+          <button id="fallbackLiveBtn" onclick="jumpToLiveSearch()" class="hidden btn-gold px-4 py-2 rounded-xl text-xs font-bold">
+            🔍 Sök på TMDB istället
+          </button>
+        </div>
+      </div>
+
+      <!-- Matchande förslag -->
+      <div id="inspoGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5"></div>
+
+      <!-- Visa fler (Inspiration) -->
+      <div id="inspoMoreWrap" class="hidden text-center mt-8">
+        <button type="button" onclick="loadMoreInspo()"
+          class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-amber-400/50 text-amber-200 font-semibold text-sm px-7 py-3 rounded-xl transition">
+          Visa fler förslag
+        </button>
+      </div>
+    </section>
+
+    <!-- VY 3: LIVESÖKNING (VAR FINNS FILMEN/SERIEN I SVERIGE?) -->
+    <section id="searchView" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 hidden view-enter">
+      <div class="glass-panel p-6 sm:p-7 rounded-2xl relative overflow-hidden">
+        <div class="absolute -left-16 -bottom-16 w-56 h-56 rounded-full bg-rose-600/10 blur-3xl pointer-events-none"></div>
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90">Sverige • Alla tjänster</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1 mb-1">
+          Hitta var en film eller serie streamas
+        </h2>
+        <p class="text-sm text-slate-400 mb-5">
+          Sök på valfri titel i världen – tjänsterna du betalar för markeras automatiskt i grönt.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="liveSearchInput" type="text" placeholder="Skriv film- eller serietitel, t.ex. Severance, Dune, The Bear..."
+            class="flex-1 bg-white/[0.05] border border-white/10 rounded-xl px-4 py-3 text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition" />
+          <button onclick="runLiveSearch()"
+            class="btn-gold font-bold px-7 py-3 rounded-xl text-sm">
+            🔍 Sök titel
+          </button>
+        </div>
+      </div>
+
+      <div id="liveSearchStatus" class="text-slate-400 text-sm mt-5 mb-3"></div>
+      <div id="liveSearchGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- VY 4: SVENSK TV-TABLÅ & SPORT -->
+    <section id="tvView" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 hidden space-y-6 view-enter">
+      <div class="glass-panel p-6 sm:p-7 rounded-2xl space-y-5 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-emerald-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-amber-400/90 mb-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Svenska TV-kanaler & Live-sport
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              TV-tablå & Kvällens matcher
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Välj mellan hela tablån eller ren sport – med snabbfilter för Premier League, Champions League, SHL och HockeyAllsvenskan.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 self-start md:self-auto">
+            <div class="inline-flex bg-white/[0.04] p-1 rounded-xl border border-white/10 text-xs">
+              <button type="button" id="tvViewGantt" onclick="setTvViewMode('gantt')"
+                class="px-3 py-1.5 rounded-lg font-bold transition">
+                📊 Gantt-schema
+              </button>
+              <button type="button" id="tvViewList" onclick="setTvViewMode('list')"
+                class="px-3 py-1.5 rounded-lg font-medium transition">
+                ☰ Lista
+              </button>
+            </div>
+            <button type="button" onclick="loadTvSchedule(true)"
+              class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-amber-400/40 text-slate-200 text-xs font-semibold px-3.5 py-2.5 rounded-xl transition">
+              🔄 Uppdatera
+            </button>
+          </div>
+        </div>
+
+        <!-- Rad 1: Huvudläge, Live-växel, Tid & Sök -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div class="md:col-span-5 grid grid-cols-3 bg-white/[0.04] p-1 rounded-xl border border-white/10 text-xs sm:text-sm">
+            <button type="button" id="tvModeAll" onclick="setTvMode('all')"
+              class="py-2 rounded-lg font-bold whitespace-nowrap transition">
+              📺 Allt
+            </button>
+            <button type="button" id="tvModeSport" onclick="setTvMode('sport')"
+              class="py-2 rounded-lg font-medium whitespace-nowrap transition">
+              ⚽🏒 Sport
+            </button>
+            <button type="button" id="tvModeLiveSport" onclick="setTvMode('live_sport')"
+              class="py-2 rounded-lg font-medium whitespace-nowrap transition">
+              🔴 All live-sport
+            </button>
+          </div>
+
+          <div class="md:col-span-2">
+            <button type="button" id="tvLiveOnlyBtn" onclick="toggleTvLiveOnly()"
+              class="w-full py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-white/[0.04] border-white/10 text-slate-300 hover:border-rose-400/50"
+              title="Visa bara direktsändningar (döljer repriser)">
+              <span id="tvLiveOnlyDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
+              <span>Endast Live</span>
+            </button>
+          </div>
+
+          <div class="md:col-span-2">
+            <select id="tvTimeFilter" class="w-full bg-[#141422] border border-white/10 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-sky-400/60">
+              <option value="today" selected>Just nu & idag</option>
+              <option value="tonight">Ikväll (18–24)</option>
+              <option value="tomorrow">Imorgon</option>
+              <option value="all">Kommande 5 dgr</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-3 relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input id="tvSearchInput" type="text" placeholder="Sök lag, match eller program..."
+              class="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-sm placeholder:text-slate-500 focus:outline-none focus:border-sky-400/60 focus:bg-white/[0.08] transition" />
+          </div>
+        </div>
+
+        <!-- Rad 2: Snabbval – Ligor & Sportgrenar i en ren samlad rad -->
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-2">
+          <span class="text-[11px] uppercase tracking-[0.14em] text-slate-400 font-semibold mr-1">Ligor:</span>
+          <div id="tvLeaguePills" class="flex flex-wrap gap-1.5"></div>
+          <span class="hidden sm:inline text-slate-600 mx-1">|</span>
+          <span class="text-[11px] uppercase tracking-[0.14em] text-slate-400 font-semibold mr-1">Grenar:</span>
+          <div id="tvSportGenrePills" class="flex flex-wrap gap-1.5"></div>
+          <button id="tvClearAllFiltersBtn" type="button" onclick="resetAllTvFilters()"
+            class="hidden ml-auto text-xs font-semibold text-sky-300 hover:text-sky-200 bg-sky-500/10 border border-sky-400/30 px-2.5 py-1 rounded-lg transition">
+            ✕ Återställ filter
+          </button>
+        </div>
+
+        <!-- Rad 3: Hopfälld kanalrad -->
+        <div class="pt-3 border-t border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="toggleChannelPicker()"
+              class="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-white font-semibold transition">
+              <span id="channelPickerArrow">▸</span>
+              <span>Kanaler</span>
+              <span id="selectedChannelsBadge" class="bg-white/[0.08] text-slate-200 px-2 py-0.5 rounded-full text-[11px]">Alla</span>
+            </button>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <button type="button" onclick="applyChannelPreset('all')" class="hover:text-sky-300 transition">Alla</button>
+              <span>•</span>
+              <button type="button" onclick="applyChannelPreset('basic')" class="hover:text-sky-300 transition">Bas</button>
+              <span>•</span>
+              <button type="button" onclick="applyChannelPreset('sport')" class="hover:text-sky-300 transition">Sport</button>
+              <span>•</span>
+              <button type="button" onclick="applyChannelPreset('none')" class="hover:text-rose-300 transition">Rensa</button>
+            </div>
+          </div>
+
+          <div id="tvChannelPicker" class="hidden flex-wrap gap-1.5 pt-2.5 max-h-40 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="tvCountInfo" class="text-slate-400 text-sm">Laddar TV-tablån...</div>
+        <div id="tvGanttLegend" class="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400/60 border border-amber-300"></span>Bevakad liga</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-teal-400/40 border border-teal-400"></span>Övrig sport</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-white/15 border border-white/25"></span>Övrigt</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Live nu</span>
+          <div class="inline-flex items-center gap-1">
+            <button type="button" onclick="nudgeGantt(-2)" title="Bläddra 2 timmar bakåt"
+              class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold px-2 py-1 rounded-lg transition">
+              ◀ -2h
+            </button>
+            <button type="button" onclick="scrollGanttToNow()"
+              class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-amber-200 font-semibold px-2.5 py-1 rounded-lg transition">
+              ⏱ Nu
+            </button>
+            <button type="button" onclick="nudgeGantt(2)" title="Bläddra 2 timmar framåt"
+              class="bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold px-2 py-1 rounded-lg transition">
+              +2h ▶
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tomt resultat / saknad data -->
+      <div id="tvEmptyBox" class="hidden glass-panel rounded-2xl p-8 text-center space-y-2.5">
+        <div class="text-3xl">📺</div>
+        <p id="tvEmptyMsg" class="text-slate-300 text-sm">Inga program matchade dina filter.</p>
+        <p class="text-xs text-slate-500">Har du kört <code class="text-slate-300">python -u epg_agent.py</code> för att hämta veckans tablå?</p>
+      </div>
+
+      <!-- Tidslinje grupperad per dag -->
+      <div id="tvScheduleContainer" class="space-y-7"></div>
+    </section>
+
+    <!-- VY 5: SUMMERING AV LIVE-MATCHER -->
+    <section id="matchesView" class="max-w-[1920px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 hidden space-y-6 view-enter">
+      <!-- Header + snabböversikt -->
+      <div class="glass-panel p-6 sm:p-7 rounded-2xl space-y-5 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-60 h-60 rounded-full bg-rose-500/10 blur-3xl pointer-events-none"></div>
+
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-rose-400 mb-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+              Endast direktsända matcher • Inga repriser
+            </span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-white">
+              Matchöversikt – Live & Kommande
+            </h2>
+            <p class="text-sm text-slate-400 mt-1">
+              Kompakt summering av alla matcher som pågår live just nu eller direktsänds kommande dagar.
+            </p>
+          </div>
+
+          <button type="button" onclick="loadTvSchedule(true)"
+            class="self-start md:self-auto bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-amber-400/40 text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-xl transition">
+            🔄 Uppdatera matcher
+          </button>
+        </div>
+
+        <!-- Summeringskort (KPI) -->
+        <div id="matchesSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <!-- Filterrad -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center pt-2 border-t border-white/10">
+          <div class="md:col-span-4 grid grid-cols-2 bg-white/[0.04] p-1 rounded-xl border border-white/10 text-sm">
+            <button type="button" id="matchScopeLeagues" onclick="setMatchScope('leagues')"
+              class="py-2 rounded-lg font-bold transition">
+              🏆 Mina 4 ligor
+            </button>
+            <button type="button" id="matchScopeAll" onclick="setMatchScope('all')"
+              class="py-2 rounded-lg font-medium transition">
+              ⚽🏒 All live-sport
+            </button>
+          </div>
+
+          <div class="md:col-span-4">
+            <select id="matchTimeFilter" class="w-full bg-[#141422] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-amber-400/60">
+              <option value="all" selected>Kommande 5 dagar (alla live)</option>
+              <option value="live_now">Pågår just nu</option>
+              <option value="today">Idag</option>
+              <option value="tonight">Ikväll (18:00 – 24:00)</option>
+              <option value="tomorrow">Imorgon</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-4 relative">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+            <input id="matchSearchInput" type="text" placeholder="Sök lag, liga eller kanal..."
+              class="w-full bg-white/[0.05] border border-white/10 rounded-xl pl-9 pr-3.5 py-2.5 text-sm placeholder:text-slate-500 focus:outline-none focus:border-amber-400/60 focus:bg-white/[0.08] transition" />
+          </div>
+        </div>
+
+        <!-- Ligafilter -->
+        <div id="matchLeaguePills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="matchesCountInfo" class="text-slate-400 text-sm">Laddar live-matcher...</div>
+
+      <!-- Tomt resultat -->
+      <div id="matchesEmptyBox" class="hidden glass-panel rounded-2xl p-8 text-center space-y-2.5">
+        <div class="text-3xl">🏟️</div>
+        <p id="matchesEmptyMsg" class="text-slate-300 text-sm">Inga direktsända matcher hittades för dina valda filter.</p>
+      </div>
+
+      <!-- Matchlista grupperad per dag -->
+      <div id="matchesContainer" class="space-y-7"></div>
+    </section>
+  </main>
+
+  <!-- Sidfot -->
+  <footer class="border-t border-white/5 py-6 text-center text-xs text-slate-500 relative z-10">
+    <span class="font-display text-slate-400">What to watch</span> • Streamingtjänster i Sverige via TMDB & betyg från IMDb
+  </footer>
+
+  <!-- Modal för inställningar (Bevakning + Google TV-brygga) -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+    <div class="glass-panel rounded-2xl max-w-md w-full p-6 space-y-5 border border-amber-400/25 view-enter max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold text-white">⚙️ Inställningar</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Bevakningsregler & Google TV-brygga</p>
+        </div>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div class="text-[11px] uppercase tracking-[0.16em] text-amber-400/90 font-semibold">Mobilnotiser (Agent)</div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Notifiera vid IMDb-betyg över:</label>
+          <input id="setMinRating" type="number" step="0.1" min="1" max="10"
+            class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Minsta antal röster på IMDb:</label>
+          <input id="setMinVotes" type="number" step="100" min="0"
+            class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-wider text-slate-400 font-semibold mb-1.5">ntfy.sh kanalnamn (mobilnotiser):</label>
+          <input id="setNtfyTopic" type="text" placeholder="t.ex. min_hemliga_stream_123"
+            class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+        </div>
+
+        <div class="pt-3 border-t border-white/10 space-y-2.5">
+          <div class="text-[11px] uppercase tracking-[0.16em] text-emerald-400/90 font-semibold">📺 Google TV-brygga (sparas i webbläsaren)</div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">Adress till <code class="text-slate-300">tv_bridge.py</code> (lämna tom för auto):</label>
+            <input id="setBridgeUrl" type="text" placeholder="http://localhost:8765"
+              class="w-full bg-white/[0.05] border border-white/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-amber-400/60" />
+          </div>
+          <p class="text-[11px] text-slate-500">
+            Tips: Starta <code class="text-slate-300">python tv_bridge.py</code> hemma och öppna sidan på <code class="text-slate-300">http://&lt;datorns-ip&gt;:8765</code> från mobilen.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2 border-t border-white/10">
+        <button onclick="closeSettings()" class="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-sm transition">Avbryt</button>
+        <button onclick="saveSettings()" class="btn-gold px-5 py-2 rounded-xl font-bold text-sm">Spara</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal för programdetaljer (klick på block i Gantt-schemat) -->
+  <div id="tvProgramModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm hidden items-center justify-center z-40 p-4">
+    <div class="glass-panel rounded-2xl max-w-lg w-full p-6 space-y-4 border border-amber-400/30 view-enter">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1.5">
+          <div id="tvModalBadges" class="flex flex-wrap items-center gap-1.5"></div>
+          <h3 id="tvModalTitle" class="font-display text-xl sm:text-2xl font-bold text-white leading-snug"></h3>
+          <p id="tvModalTime" class="text-xs text-amber-300 font-semibold"></p>
+        </div>
+        <button onclick="closeTvProgramModal()" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+      </div>
+      <div id="tvModalProgressWrap" class="hidden">
+        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+          <div id="tvModalProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400"></div>
+        </div>
+      </div>
+      <p id="tvModalDesc" class="text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-end pt-2 border-t border-white/10">
+        <button onclick="closeTvProgramModal()" class="btn-gold px-5 py-2 rounded-xl font-bold text-sm">Stäng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-meddelande -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-[#141422] border border-amber-400/40 text-amber-200 text-sm font-medium px-4 py-3 rounded-xl shadow-2xl max-w-sm"></div>
+
+  <script>
+    // === FYLL I DINA UPPGIFTER HÄR ===
+    const SUPABASE_URL = "https://oahscbvnedfhaqxtnipm.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9haHNjYnZuZWRmaGFxeHRuaXBtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMDIwODQsImV4cCI6MjExMjY3ODA4NH0.xzIXhfpoRTy-YTJwF7jw4g0akI7o_LMbiWMOXECwNAM";
+    const TMDB_API_KEY = "9a121e57e6861abf456eb13452d8e43b";
+    // =================================
+
+    const MY_SERVICES = new Set([
+      "netflix", "hbo max", "max", "apple tv+", "apple tv",
+      "skyshowtime", "disney plus", "disney+", "svt play", "svt",
+      "tv4 play", "tv4 play+"
+    ]);
+
+    const STOP_WORDS = new Set([
+      "jag", "vill", "se", "en", "ett", "något", "någon", "bra", "om", "med",
+      "som", "och", "eller", "på", "i", "av", "för", "till", "den", "det", "de",
+      "film", "filmer", "serie", "serier", "tips", "hitta"
+    ]);
+
+    const ITEMS_PER_PAGE = 60;
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allItems = [];
+    let imdbLookup = {};
+    let inspoType = "all";
+    let selectedInspoGenres = new Set();
+    let lastPickedId = null;
+
+    let currentCatalogFiltered = [];
+    let catalogLimit = ITEMS_PER_PAGE;
+
+    let currentInspoMatches = [];
+    let inspoLimit = ITEMS_PER_PAGE;
+
+    let tvDevices = [];
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.innerText = msg;
+      el.className = isError
+        ? "fixed bottom-5 right-5 z-50 bg-[#1f1018] border border-rose-500/50 text-rose-200 text-sm font-medium px-4 py-3 rounded-xl shadow-2xl max-w-sm"
+        : "fixed bottom-5 right-5 z-50 bg-[#141422] border border-amber-400/40 text-amber-200 text-sm font-medium px-4 py-3 rounded-xl shadow-2xl max-w-sm";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add("hidden"), 3400);
+    }
+
+    // === GOOGLE TV-BRYGGA ===
+    function getBridgeUrl() {
+      const custom = (localStorage.getItem("tv_bridge_url") || "").trim().replace(/\/+$/, "");
+      if (custom) return custom;
+      if (window.location.protocol === "http:") return window.location.origin;
+      return "http://localhost:8765";
+    }
+
+    async function loadTvDevices() {
+      const select = document.getElementById("tvBoxSelect");
+      const dot = document.getElementById("tvStatusDot");
+      const bridgeUrl = getBridgeUrl();
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2200);
+        const resp = await fetch(`${bridgeUrl}/api/devices`, { signal: controller.signal });
+        clearTimeout(timer);
+
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        tvDevices = data.devices || [];
+
+        if (tvDevices.length > 0) {
+          const savedBox = localStorage.getItem("selected_tv_box");
+          select.innerHTML = tvDevices
+            .map(d => `<option value="${esc(d)}">${esc(d)}</option>`)
+            .join("");
+
+          if (savedBox && tvDevices.includes(savedBox)) {
+            select.value = savedBox;
+          } else {
+            localStorage.setItem("selected_tv_box", tvDevices[0]);
+          }
+
+          dot.className = "w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] shrink-0";
+        } else {
+          select.innerHTML = `<option value="">Inga TV-boxar</option>`;
+          dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
+        }
+      } catch {
+        tvDevices = [];
+        select.innerHTML = `<option value="">TV-brygga ej igång</option>`;
+        dot.className = "w-2 h-2 rounded-full bg-slate-600 shrink-0";
+      }
+    }
+
+    async function playOnTv(title, provider = "") {
+      const select = document.getElementById("tvBoxSelect");
+      const device = select.value;
+
+      if (!device || tvDevices.length === 0) {
+        showToast("Starta python tv_bridge.py och öppna via http://localhost:8765 för att styra din Google TV.", true);
+        return;
+      }
+
+      const bridgeUrl = getBridgeUrl();
+      showToast(`📺 Skickar "${title}" till ${device}...`);
+
+      try {
+        const resp = await fetch(`${bridgeUrl}/api/play`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device, title, provider }),
+        });
+
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          throw new Error(data.error || "Kunde inte nå TV-boxen");
+        }
+        showToast(`✓ Öppnade "${title}" på ${device}!`);
+      } catch (err) {
+        showToast(`Kunde inte skicka till ${device}: ${err.message}`, true);
+      }
+    }
+
+    // Event delegation för alla "Öppna på TV"-knappar (tål alla specialtecken i filmtitlar)
+    document.addEventListener("click", e => {
+      const btn = e.target.closest("[data-tv-title]");
+      if (!btn) return;
+      e.preventDefault();
+      playOnTv(btn.dataset.tvTitle, btn.dataset.tvProvider || "");
+    });
+
+    document.getElementById("tvBoxSelect").addEventListener("change", e => {
+      if (e.target.value) {
+        localStorage.setItem("selected_tv_box", e.target.value);
+        showToast(`📺 Vald TV-box: ${e.target.value}`);
+      }
+    });
+
+    function showSkeletons() {
+      const grid = document.getElementById("mediaGrid");
+      grid.innerHTML = Array.from({ length: 8 }).map(() => `
+        <div class="rounded-2xl overflow-hidden border border-white/5 bg-[#12121d]">
+          <div class="aspect-[2/3] skeleton"></div>
+          <div class="p-4 space-y-2.5">
+            <div class="h-4 w-3/4 rounded skeleton"></div>
+            <div class="h-3 w-1/2 rounded skeleton"></div>
+            <div class="h-3 w-full rounded skeleton"></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function switchTab(tab) {
+      const views = { catalog: "catalogView", inspo: "inspoView", search: "searchView", tv: "tvView", matches: "matchesView" };
+      const tabs = { catalog: "tabCatalog", inspo: "tabInspo", search: "tabSearch", tv: "tabTv", matches: "tabMatches" };
+
+      Object.keys(views).forEach(key => {
+        const active = key === tab;
+        const viewEl = document.getElementById(views[key]);
+        viewEl.classList.toggle("hidden", !active);
+        if (active) {
+          viewEl.classList.remove("view-enter");
+          void viewEl.offsetWidth;
+          viewEl.classList.add("view-enter");
+        }
+        document.getElementById(tabs[key]).className = active
+          ? "px-2.5 xl:px-3 py-1.5 rounded-lg font-bold whitespace-nowrap tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-md shadow-amber-500/20 transition"
+          : "px-2.5 xl:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+      });
+
+      if (tab === "search") document.getElementById("liveSearchInput").focus();
+      if (tab === "inspo") renderInspo(true);
+      if (tab === "tv") {
+        if (!tvScheduleLoaded) loadTvSchedule();
+        else renderTvSchedule();
+      }
+      if (tab === "matches") {
+        if (!tvScheduleLoaded) loadTvSchedule();
+        else renderMatchesSummary();
+      }
+    }
+
+    // Automatisk sidhämtning förbi Supabase 1000-radsgräns
+    async function loadData() {
+      showSkeletons();
+      const countEl = document.getElementById("countInfo");
+      const pageSize = 1000;
+      let offset = 0;
+      let fetched = [];
+
+      try {
+        while (true) {
+          const { data, error } = await db
+            .from("media_items")
+            .select("*")
+            .order("imdb_rating", { ascending: false })
+            .order("id", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+
+          if (error) {
+            countEl.innerText = "Fel vid hämtning: " + error.message;
+            document.getElementById("mediaGrid").innerHTML = "";
+            return;
+          }
+
+          const rows = data || [];
+          fetched = fetched.concat(rows);
+
+          if (rows.length < pageSize) break;
+          offset += pageSize;
+          countEl.innerText = `Laddar kvällens repertoar... (${fetched.length} titlar hämtade)`;
+        }
+      } catch (err) {
+        countEl.innerText = "Fel vid hämtning: " + err.message;
+        document.getElementById("mediaGrid").innerHTML = "";
+        return;
+      }
+
+      allItems = fetched;
+      imdbLookup = {};
+      allItems.forEach(item => {
+        if (item.imdb_id) imdbLookup[item.imdb_id] = item.imdb_rating;
+      });
+
+      populateFilters();
+      setInspoType("all");
+      render(true);
+      renderInspo(true);
+    }
+
+    function populateFilters() {
+      const genres = new Set();
+      const providers = new Set();
+      allItems.forEach(item => {
+        (item.genres || []).forEach(g => genres.add(g));
+        (item.providers || []).forEach(p => providers.add(p));
+      });
+
+      const sortedGenres = [...genres].sort();
+      const sortedProviders = [...providers].sort();
+
+      document.getElementById("genreFilter").innerHTML =
+        `<option value="all">Alla genrer</option>` +
+        sortedGenres.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+
+      document.getElementById("providerFilter").innerHTML =
+        `<option value="all">Alla tjänster</option>` +
+        sortedProviders.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+      document.getElementById("inspoProvider").innerHTML =
+        `<option value="all">Alla mina tjänster</option>` +
+        sortedProviders.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
+
+      renderGenreChips(sortedGenres);
+    }
+
+    function renderGenreChips(genresList) {
+      const container = document.getElementById("inspoGenres");
+      const list = genresList || [...new Set(allItems.flatMap(i => i.genres || []))].sort();
+      container.innerHTML = list.map(g => {
+        const active = selectedInspoGenres.has(g);
+        const cls = active
+          ? "bg-gradient-to-r from-amber-300 to-amber-500 border-amber-300 text-slate-950 font-bold shadow-md shadow-amber-500/20 scale-[1.03]"
+          : "bg-white/[0.04] border-white/10 text-slate-300 hover:border-amber-400/50 hover:text-white";
+        return `<button type="button" onclick="toggleInspoGenre('${esc(g)}')"
+          class="px-3.5 py-1.5 rounded-full border text-xs transition duration-200 ${cls}">${esc(g)}</button>`;
+      }).join("");
+    }
+
+    function buildMediaCard(item, index = 0) {
+      const poster = item.poster_path
+        ? `https://image.tmdb.org/t/p/w500${item.poster_path}`
+        : "https://via.placeholder.com/500x750?text=Ingen+poster";
+      const year = (item.release_date || "").slice(0, 4);
+      const typeLabel = item.media_type === "movie" ? "Film" : "Serie";
+      const watchUrl = `https://www.themoviedb.org/${item.media_type}/${item.tmdb_id}/watch?locale=SE`;
+      const primaryProvider = (item.providers && item.providers[0]) || "";
+      const delay = Math.min((index % ITEMS_PER_PAGE) * 20, 280);
+      const provBadges = (item.providers || [])
+        .map(p => `<span class="bg-emerald-500/10 border border-emerald-400/30 text-emerald-200 text-[11px] font-medium px-2 py-0.5 rounded-md">${esc(p)}</span>`)
+        .join("");
+
+      return `
+        <article style="animation-delay: ${delay}ms" class="movie-card rounded-2xl overflow-hidden flex flex-col">
+          <div class="relative aspect-[2/3] bg-[#0e0e18] overflow-hidden">
+            <img src="${poster}" alt="${esc(item.title)}" class="poster-img w-full h-full object-cover" loading="lazy" />
+            <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0d0d15] via-[#0d0d15]/50 to-transparent pointer-events-none"></div>
+
+            <div class="absolute top-3 right-3 bg-[#090910]/85 backdrop-blur-md text-amber-300 font-bold text-xs px-2.5 py-1 rounded-lg border border-amber-400/40 shadow-lg flex items-center gap-1">
+              <span>★</span><span>${Number(item.imdb_rating).toFixed(1)}</span>
+            </div>
+
+            <div class="absolute top-3 left-3 bg-[#090910]/80 backdrop-blur-md text-slate-200 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-white/10">
+              ${typeLabel}${year ? " • " + year : ""}
+            </div>
+          </div>
+
+          <div class="p-4 pt-3 flex-1 flex flex-col justify-between gap-3.5">
+            <div>
+              <h3 class="font-bold text-base leading-snug text-white line-clamp-2">${esc(item.title)}</h3>
+              <p class="text-[11px] text-amber-200/70 mt-1 line-clamp-1">${esc((item.genres || []).join(" • "))}</p>
+              <p class="text-xs text-slate-400 mt-2 leading-relaxed line-clamp-3">${esc(item.overview || "Ingen beskrivning tillgänglig.")}</p>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-white/10">
+              <div class="flex flex-wrap gap-1.5">${provBadges}</div>
+              <div class="flex gap-1.5">
+                <button type="button"
+                   data-tv-title="${esc(item.title)}"
+                   data-tv-provider="${esc(primaryProvider)}"
+                   class="btn-gold flex-1 text-center font-bold text-xs py-2 rounded-xl"
+                   title="Öppna direkt på vald Google TV">
+                  📺 Öppna på TV
+                </button>
+                <a href="${watchUrl}" target="_blank"
+                   class="px-2.5 text-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold text-xs py-2 rounded-xl transition"
+                   title="Visa streaminglänkar i webbläsaren">
+                  ▶
+                </a>
+                <a href="https://www.imdb.com/title/${item.imdb_id}/" target="_blank"
+                   class="px-2.5 text-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold text-xs py-2 rounded-xl transition">
+                  IMDb
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // === VY 1: TOPPLISTA ===
+    function render(resetLimit = true) {
+      if (resetLimit) catalogLimit = ITEMS_PER_PAGE;
+
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const type = document.getElementById("typeFilter").value;
+      const genre = document.getElementById("genreFilter").value;
+      const provider = document.getElementById("providerFilter").value;
+      const minRating = parseFloat(document.getElementById("ratingFilter").value);
+      const sort = document.getElementById("sortFilter").value;
+
+      let filtered = allItems.filter(item => {
+        if (q && !item.title.toLowerCase().includes(q)) return false;
+        if (type !== "all" && item.media_type !== type) return false;
+        if (genre !== "all" && !(item.genres || []).includes(genre)) return false;
+        if (provider !== "all" && !(item.providers || []).includes(provider)) return false;
+        if ((item.imdb_rating || 0) < minRating) return false;
+        return true;
+      });
+
+      if (sort === "date") {
+        filtered.sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""));
+      } else {
+        filtered.sort((a, b) => (b.imdb_rating || 0) - (a.imdb_rating || 0));
+      }
+
+      currentCatalogFiltered = filtered;
+      const visible = filtered.slice(0, catalogLimit);
+
+      document.getElementById("countInfo").innerText =
+        `Visar ${visible.length} av ${filtered.length} matchande (totalt ${allItems.length} i katalogen)`;
+
+      document.getElementById("mediaGrid").innerHTML =
+        visible.map((item, idx) => buildMediaCard(item, idx)).join("");
+
+      const moreWrap = document.getElementById("catalogMoreWrap");
+      const remaining = filtered.length - visible.length;
+      if (remaining > 0) {
+        moreWrap.classList.remove("hidden");
+        moreWrap.querySelector("button").innerText = `Visa fler titlar (${remaining} kvar)`;
+      } else {
+        moreWrap.classList.add("hidden");
+      }
+    }
+
+    function loadMoreCatalog() {
+      catalogLimit += ITEMS_PER_PAGE;
+      render(false);
+    }
+
+    // === VY 2: VAD SKA JAG SE? ===
+    function setInspoType(type) {
+      inspoType = type;
+      const map = { all: "inspoTypeAll", movie: "inspoTypeMovie", tv: "inspoTypeTv" };
+      Object.keys(map).forEach(k => {
+        document.getElementById(map[k]).className = k === type
+          ? "py-2 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition"
+          : "py-2 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+      });
+      renderInspo(true);
+    }
+
+    function toggleInspoGenre(genre) {
+      if (selectedInspoGenres.has(genre)) selectedInspoGenres.delete(genre);
+      else selectedInspoGenres.add(genre);
+      renderGenreChips();
+      renderInspo(true);
+    }
+
+    function clearInspoFilters() {
+      document.getElementById("inspoText").value = "";
+      document.getElementById("inspoProvider").value = "all";
+      document.getElementById("inspoRating").value = "7.0";
+      document.getElementById("inspoRatingVal").innerText = "★ 7.0+";
+      selectedInspoGenres.clear();
+      document.getElementById("spotlightBox").classList.add("hidden");
+      setInspoType("all");
+      renderGenreChips();
+      renderInspo(true);
+    }
+
+    function getInspoMatches() {
+      const rawText = document.getElementById("inspoText").value.trim().toLowerCase();
+      const provider = document.getElementById("inspoProvider").value;
+      const minRating = parseFloat(document.getElementById("inspoRating").value);
+
+      const words = rawText
+        .split(/[\s,.;:!?]+/)
+        .filter(w => w.length >= 2 && !STOP_WORDS.has(w));
+
+      const scored = [];
+
+      for (const item of allItems) {
+        if (inspoType !== "all" && item.media_type !== inspoType) continue;
+        if (provider !== "all" && !(item.providers || []).includes(provider)) continue;
+        if ((item.imdb_rating || 0) < minRating) continue;
+
+        if (selectedInspoGenres.size > 0) {
+          const itemGenres = item.genres || [];
+          const hasMatch = [...selectedInspoGenres].some(g => itemGenres.includes(g));
+          if (!hasMatch) continue;
+        }
+
+        let score = 0;
+        if (words.length > 0) {
+          const titleL = (item.title || "").toLowerCase();
+          const overviewL = (item.overview || "").toLowerCase();
+          const genresL = (item.genres || []).join(" ").toLowerCase();
+
+          for (const w of words) {
+            if (titleL.includes(w)) score += 5;
+            if (genresL.includes(w)) score += 3;
+            if (overviewL.includes(w)) score += 2;
+          }
+          if (score === 0) continue;
+        }
+
+        scored.push({ item, score });
+      }
+
+      scored.sort((a, b) => (b.score - a.score) || ((b.item.imdb_rating || 0) - (a.item.imdb_rating || 0)));
+      return scored.map(s => s.item);
+    }
+
+    function renderInspo(resetLimit = true) {
+      if (resetLimit) inspoLimit = ITEMS_PER_PAGE;
+
+      const rating = parseFloat(document.getElementById("inspoRating").value);
+      document.getElementById("inspoRatingVal").innerText = `★ ${rating.toFixed(1)}+`;
+
+      const matches = getInspoMatches();
+      currentInspoMatches = matches;
+      const rawText = document.getElementById("inspoText").value.trim();
+
+      document.getElementById("inspoCount").innerText =
+        `${matches.length} ${matches.length === 1 ? "matchande titel" : "matchande titlar"}`;
+
+      const emptyBox = document.getElementById("inspoEmptyHint");
+      const fallbackBtn = document.getElementById("fallbackLiveBtn");
+      emptyBox.classList.toggle("hidden", matches.length > 0);
+      fallbackBtn.classList.toggle("hidden", !rawText);
+
+      const visible = matches.slice(0, inspoLimit);
+      document.getElementById("inspoGrid").innerHTML =
+        visible.map((item, idx) => buildMediaCard(item, idx)).join("");
+
+      const moreWrap = document.getElementById("inspoMoreWrap");
+      const remaining = matches.length - visible.length;
+      if (remaining > 0) {
+        moreWrap.classList.remove("hidden");
+        moreWrap.querySelector("button").innerText = `Visa fler förslag (${remaining} kvar)`;
+      } else {
+        moreWrap.classList.add("hidden");
+      }
+    }
+
+    function loadMoreInspo() {
+      inspoLimit += ITEMS_PER_PAGE;
+      renderInspo(false);
+    }
+
+    function pickRandomTip() {
+      const matches = getInspoMatches();
+      const box = document.getElementById("spotlightBox");
+      const dice = document.getElementById("diceIcon");
+
+      if (dice) {
+        dice.classList.remove("spin-reel");
+        void dice.offsetWidth;
+        dice.classList.add("spin-reel");
+      }
+
+      if (matches.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      let pool = matches.length > 1 ? matches.filter(m => m.id !== lastPickedId) : matches;
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      lastPickedId = picked.id;
+
+      const poster = picked.poster_path
+        ? `https://image.tmdb.org/t/p/w500${picked.poster_path}`
+        : "https://via.placeholder.com/500x750?text=Ingen+poster";
+      const year = (picked.release_date || "").slice(0, 4);
+      const typeLabel = picked.media_type === "movie" ? "Film" : "Serie";
+      const watchUrl = `https://www.themoviedb.org/${picked.media_type}/${picked.tmdb_id}/watch?locale=SE`;
+      const primaryProvider = (picked.providers && picked.providers[0]) || "";
+      const provBadges = (picked.providers || [])
+        .map(p => `<span class="bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-semibold px-3 py-1 rounded-lg">${esc(p)}</span>`)
+        .join("");
+
+      box.innerHTML = `
+        <div class="relative rounded-3xl overflow-hidden border border-amber-400/40 shadow-2xl shadow-amber-500/10 view-enter">
+          <div class="absolute inset-0 bg-cover bg-center opacity-20 blur-2xl scale-110 pointer-events-none"
+               style="background-image: url('${poster}')"></div>
+          <div class="absolute inset-0 bg-gradient-to-r from-[#0b0b14]/95 via-[#0f0f1b]/90 to-[#0b0b14]/85 pointer-events-none"></div>
+
+          <div class="relative z-10 p-6 sm:p-8 flex flex-col sm:flex-row gap-7 items-start">
+            <img src="${poster}" alt="${esc(picked.title)}"
+                 class="w-44 sm:w-48 rounded-2xl shadow-2xl shadow-black/80 border border-white/15 object-cover shrink-0" />
+
+            <div class="flex-1 space-y-3.5">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-[11px] font-extrabold uppercase tracking-[0.15em] px-3 py-1 rounded-full">
+                  ✨ Kvällens huvudfilm
+                </span>
+                <span class="bg-black/40 border border-amber-400/40 text-amber-300 font-bold text-xs px-2.5 py-1 rounded-lg">
+                  ★ ${Number(picked.imdb_rating).toFixed(1)} IMDb
+                </span>
+                <span class="text-slate-300 text-xs">${typeLabel}${year ? " • " + year : ""}</span>
+              </div>
+
+              <h3 class="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
+                ${esc(picked.title)}
+              </h3>
+
+              <p class="text-xs uppercase tracking-wider text-amber-200/80">${esc((picked.genres || []).join(" • "))}</p>
+              <p class="text-sm text-slate-200/90 leading-relaxed max-w-2xl">${esc(picked.overview || "Ingen beskrivning tillgänglig.")}</p>
+
+              <div class="flex flex-wrap gap-2 pt-1">${provBadges}</div>
+
+              <div class="flex flex-wrap gap-2.5 pt-2">
+                <button type="button"
+                   data-tv-title="${esc(picked.title)}"
+                   data-tv-provider="${esc(primaryProvider)}"
+                   class="btn-gold font-bold text-sm px-6 py-2.5 rounded-xl">
+                  📺 Öppna på TV
+                </button>
+                <a href="${watchUrl}" target="_blank"
+                   class="bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">
+                  ▶ Streaminglänkar
+                </a>
+                <a href="https://www.imdb.com/title/${picked.imdb_id}/" target="_blank"
+                   class="bg-white/[0.06] hover:bg-white/[0.14] border border-white/15 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition">
+                  IMDb
+                </a>
+                <button type="button" onclick="pickRandomTip()"
+                   class="bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/35 text-rose-200 font-semibold text-sm px-5 py-2.5 rounded-xl transition">
+                  🔄 Slumpa en annan
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      box.classList.remove("hidden");
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function jumpToLiveSearch() {
+      const q = document.getElementById("inspoText").value.trim();
+      document.getElementById("liveSearchInput").value = q;
+      switchTab("search");
+      runLiveSearch();
+    }
+
+    // === VY 3: LIVESÖKNING MOT TMDB (SVERIGE) ===
+    function renderProviderBadges(list, highlightMine = false) {
+      const seen = new Set();
+      return list
+        .filter(p => {
+          if (seen.has(p.provider_name)) return false;
+          seen.add(p.provider_name);
+          return true;
+        })
+        .map(p => {
+          const isMine = highlightMine && MY_SERVICES.has(p.provider_name.toLowerCase());
+          const style = isMine
+            ? "bg-emerald-500/15 border-emerald-400/45 text-emerald-200 font-semibold"
+            : "bg-white/[0.05] border-white/10 text-slate-300";
+          const logo = p.logo_path
+            ? `<img src="https://image.tmdb.org/t/p/w45${p.logo_path}" class="w-4 h-4 rounded-sm" alt="" />`
+            : "";
+          return `<span class="inline-flex items-center gap-1.5 border text-xs px-2.5 py-1 rounded-lg ${style}">${logo}${esc(p.provider_name)}</span>`;
+        })
+        .join("");
+    }
+
+    async function runLiveSearch() {
+      const query = document.getElementById("liveSearchInput").value.trim();
+      const statusEl = document.getElementById("liveSearchStatus");
+      const gridEl = document.getElementById("liveSearchGrid");
+
+      if (!query) return;
+      if (!TMDB_API_KEY || TMDB_API_KEY === "DIN_TMDB_NYCKEL") {
+        statusEl.innerText = "Fyll i din TMDB_API_KEY längst ner i index.html för att använda livesökningen.";
+        return;
+      }
+
+      statusEl.innerText = `Söker efter "${query}" i Sverige...`;
+      gridEl.innerHTML = "";
+
+      try {
+        const searchResp = await fetch(
+          `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_API_KEY}&language=sv-SE&include_adult=false&query=${encodeURIComponent(query)}`
+        );
+        const searchData = await searchResp.json();
+        const matches = (searchData.results || [])
+          .filter(r => r.media_type === "movie" || r.media_type === "tv")
+          .slice(0, 9);
+
+        if (matches.length === 0) {
+          statusEl.innerText = `Inga träffar för "${query}".`;
+          return;
+        }
+
+        const detailed = await Promise.all(
+          matches.map(async m => {
+            const detResp = await fetch(
+              `https://api.themoviedb.org/3/${m.media_type}/${m.id}?api_key=${TMDB_API_KEY}&language=sv-SE&append_to_response=watch/providers,external_ids`
+            );
+            const det = await detResp.json();
+            return { ...m, det };
+          })
+        );
+
+        statusEl.innerText = `Hittade ${detailed.length} träffar för "${query}"`;
+
+        gridEl.innerHTML = detailed.map(({ id, media_type, title, name, release_date, first_air_date, poster_path, overview, vote_average, det }, idx) => {
+          const displayTitle = title || name || "Okänd titel";
+          const year = (release_date || first_air_date || "").slice(0, 4);
+          const typeLabel = media_type === "movie" ? "Film" : "Serie";
+          const poster = poster_path
+            ? `https://image.tmdb.org/t/p/w300${poster_path}`
+            : "https://via.placeholder.com/300x450?text=Ingen+bild";
+
+          const imdbId = det.external_ids?.imdb_id;
+          const savedImdb = imdbId ? imdbLookup[imdbId] : null;
+          const ratingBadge = savedImdb
+            ? `IMDb ★ ${Number(savedImdb).toFixed(1)}`
+            : (vote_average ? `TMDB ★ ${Number(vote_average).toFixed(1)}` : "");
+
+          const se = det["watch/providers"]?.results?.SE || {};
+          const streamAll = [...(se.flatrate || []), ...(se.free || []), ...(se.ads || [])];
+          const rentBuy = [...(se.rent || []), ...(se.buy || [])];
+          const watchUrl = se.link || `https://www.themoviedb.org/${media_type}/${id}/watch?locale=SE`;
+
+          const myMatches = streamAll.filter(p => MY_SERVICES.has(p.provider_name.toLowerCase()));
+          const otherStream = streamAll.filter(p => !MY_SERVICES.has(p.provider_name.toLowerCase()));
+          const primaryProvider = myMatches[0]?.provider_name || streamAll[0]?.provider_name || "";
+
+          let availabilityHtml = "";
+          if (myMatches.length > 0) {
+            availabilityHtml += `
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold mb-1.5">Ingår i dina tjänster</div>
+                <div class="flex flex-wrap gap-1.5">${renderProviderBadges(myMatches, true)}</div>
+              </div>`;
+          }
+          if (otherStream.length > 0) {
+            availabilityHtml += `
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Andra streamingtjänster (SE)</div>
+                <div class="flex flex-wrap gap-1.5">${renderProviderBadges(otherStream, false)}</div>
+              </div>`;
+          }
+          if (rentBuy.length > 0) {
+            availabilityHtml += `
+              <div>
+                <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1.5">Hyra / Köpa</div>
+                <div class="flex flex-wrap gap-1.5">${renderProviderBadges(rentBuy, false)}</div>
+              </div>`;
+          }
+          if (!availabilityHtml) {
+            availabilityHtml = `<p class="text-xs text-slate-500 italic">Ingen svensk streamingtjänst registrerad just nu.</p>`;
+          }
+
+          return `
+            <article style="animation-delay: ${idx * 40}ms" class="movie-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+              <div class="flex gap-4">
+                <img src="${poster}" alt="${esc(displayTitle)}" class="w-20 h-30 object-cover rounded-xl bg-slate-800 border border-white/10 shrink-0" />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-1">
+                    <span>${typeLabel}${year ? " • " + year : ""}</span>
+                    ${ratingBadge ? `<span class="text-amber-300 font-bold">${ratingBadge}</span>` : ""}
+                  </div>
+                  <h3 class="font-bold text-base text-white leading-snug">${esc(displayTitle)}</h3>
+                  <p class="text-xs text-slate-400 mt-1.5 leading-relaxed line-clamp-3">${esc(overview || "Ingen beskrivning.")}</p>
+                </div>
+              </div>
+
+              <div class="space-y-3 pt-3 border-t border-white/10">
+                ${availabilityHtml}
+              </div>
+
+              <div class="flex gap-1.5 pt-1">
+                <button type="button"
+                   data-tv-title="${esc(displayTitle)}"
+                   data-tv-provider="${esc(primaryProvider)}"
+                   class="btn-gold flex-1 text-center font-bold text-xs py-2.5 rounded-xl">
+                  📺 Öppna på TV
+                </button>
+                <a href="${watchUrl}" target="_blank"
+                   class="px-3 text-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold text-xs py-2.5 rounded-xl transition"
+                   title="Visa streaminglänkar">
+                  ▶
+                </a>
+                ${imdbId ? `
+                  <a href="https://www.imdb.com/title/${imdbId}/" target="_blank"
+                     class="px-3 text-center bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 text-slate-200 font-semibold text-xs py-2.5 rounded-xl transition">
+                    IMDb
+                  </a>` : ""}
+              </div>
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        statusEl.innerText = "Något gick fel vid sökningen: " + err.message;
+      }
+    }
+
+    // === VY 4: SVENSK TV-TABLÅ & SPORT (GANTT-SCHEMA + LISTA) ===
+    const TV_LEAGUES = [
+      { id: "Premier League", label: "⚽ Premier League" },
+      { id: "Champions League", label: "🏆 Champions League" },
+      { id: "SHL", label: "🏒 SHL" },
+      { id: "HockeyAllsvenskan", label: "🏒 HockeyAllsvenskan" },
+    ];
+
+    const TV_SPORT_GENRES = [
+      {
+        id: "Fotboll",
+        label: "⚽ Fotboll",
+        re: /\b(fotboll|football|soccer|premier league|champions league|europa league|conference league|serie a|la liga|bundesliga|ligue 1|primeira liga|allsvenskan|superettan|eredivisie|championship|arsenal|liverpool|tottenham|manchester|chelsea|barcelona|real madrid|juventus|milan|inter|napoli|bayern|dortmund|psg)\b/i,
+      },
+      {
+        id: "Ishockey",
+        label: "🏒 Ishockey",
+        re: /(?:^|[^a-zåäö])(ishockey|hockey|hockeyallsvenskan|hockey[\s-]+allsvenskan|shl|nhl|chl|tre\s+kronor|frölunda|färjestad|luleå|skellefteå|leksand|brynäs|linköping|växjö|rögle|malmö|hv71|örebro|timrå|modo|djurgården|björklöven|oskarshamn|södertälje|karlskoga|mora|nybro|kalmar|västerås|östersund|almtuna|vimmerby|visby|troja|ljungby|rangers|maple\s+leafs|oilers|bruins|panthers|avalanche|stars|red\s+wings)(?:$|[^a-zåäö])/i,
+      },
+      {
+        id: "Vinter & Skidor",
+        label: "⛷️ Skidor & Vinter",
+        re: /\b(skidor|skidskytte|längdskidor|alpint|slalom|störtlopp|backhoppning|nordisk kombination|världscupen|vasaloppet|vinter)\b/i,
+      },
+      {
+        id: "Tennis",
+        label: "🎾 Tennis",
+        re: /\b(tennis|atp|wta|grand slam|wimbledon|roland garros|us open|australian open|davis cup|finals)\b/i,
+      },
+      {
+        id: "Golf",
+        label: "⛳ Golf",
+        re: /\b(golf|pga|dp world tour|lpga|ryder cup|masters)\b/i,
+      },
+      {
+        id: "Motorsport",
+        label: "🏎️ Motorsport",
+        re: /\b(motorsport|formel 1|formula 1|\bf1\b|motogp|rally|speedway|stcc|nascar)\b/i,
+      },
+      {
+        id: "Handboll & Innebandy",
+        label: "🤾 Handboll & Innebandy",
+        re: /\b(handboll|innebandy|ssl|vm i innebandy|handbollsligan)\b/i,
+      },
+      {
+        id: "Amerikansk fotboll",
+        label: "🏈 Amerikansk fotboll",
+        re: /(?:^|[^a-zåäö])(amerikansk\s+fotboll|american\s+football|\bnfl\b|college\s+football|ncaa\s+football|cfb|super\s+bowl|redzone|red\s+zone)(?:$|[^a-zåäö])/i,
+      },
+      {
+        id: "Övrig sport",
+        label: "🏅 Övrig sport",
+        re: null,
+      },
+    ];
+
+    let tvPrograms = [];
+    let tvProgramMap = new Map();
+    let tvScheduleLoaded = false;
+    let tvMode = "all";        // "all" | "sport"
+    let tvViewMode = "gantt";  // "gantt" | "list"
+    let tvLiveOnly = false;
+    let matchScope = "leagues"; // "leagues" | "all"
+    let selectedMatchLeagues = new Set();
+
+    // Avgör om ett program är en direktsändning (pågår live eller ska visas live, ej repris/höjdpunkter)
+    function isLiveBroadcast(p) {
+      const titleL = (p.title || "").toLowerCase();
+      const descL = (p.description || "").toLowerCase();
+      const chL = (p.channel_name || "").toLowerCase();
+      const combined = `${titleL} ${descL}`;
+
+      // Uteslut tydliga repriser och efterhandssändningar
+      if (/(repris|höjdpunkter|highlights|sammandrag|review|preview|klassiker|classic|top 10)/i.test(combined)) {
+        return false;
+      }
+
+      // Tydliga live-markörer i titel, beskrivning, matchbeskrivning eller TV4 Sport Live-kanaler
+      if (/^live\s*:/i.test(titleL) || /\blive\b/i.test(titleL) || /(direktsänd|direkt från|direkt\b)/i.test(combined)) {
+        return true;
+      }
+      if (/^(match|nedsläpp|avspark):/i.test(descL) || /\b(match|nedsläpp|avspark)\b/i.test(descL)) {
+        return true;
+      }
+      if (/tv4\s+sport\s+live/i.test(chL)) {
+        return true;
+      }
+      return false;
+    }
+
+    // Avgör om programmet är en direktsänd MATCH (ej ren studio/magasin/nyheter)
+    function isLiveMatch(p) {
+      if (!p.is_sport && (!p.sport_tags || p.sport_tags.length === 0)) return false;
+      if (!isLiveBroadcast(p)) return false;
+
+      const titleL = (p.title || "").toLowerCase();
+      const descL = (p.description || "").toLowerCase();
+      const isStudioOnly = /(studion|förstudio|eftersnack|uppsnack|magasin|sportnytt|sporten|nyheter|analys)/i.test(titleL);
+      if (isStudioOnly && !/^match:/i.test(descL)) return false;
+
+      return true;
+    }
+
+    function updateTvLiveOnlyStyle() {
+      const btn = document.getElementById("tvLiveOnlyBtn");
+      const dot = document.getElementById("tvLiveOnlyDot");
+      if (!btn || !dot) return;
+      if (tvLiveOnly) {
+        btn.className = "w-full py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-rose-500/20 border-rose-400/60 text-rose-200 shadow-md shadow-rose-500/15";
+        dot.className = "w-2 h-2 rounded-full bg-rose-500 animate-pulse shrink-0";
+      } else {
+        btn.className = "w-full py-2.5 px-3 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap bg-white/[0.04] border-white/10 text-slate-300 hover:border-rose-400/50";
+        dot.className = "w-2 h-2 rounded-full bg-slate-500 shrink-0";
+      }
+    }
+
+    function updateTvModeButtons() {
+      const activeGold = "py-2 rounded-lg font-bold whitespace-nowrap tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition";
+      const activeLive = "py-2 rounded-lg font-bold whitespace-nowrap bg-gradient-to-r from-rose-500 to-amber-400 text-slate-950 shadow-sm transition";
+      const idle = "py-2 rounded-lg font-medium whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+
+      document.getElementById("tvModeAll").className = tvMode === "all" ? activeGold : idle;
+      document.getElementById("tvModeSport").className = tvMode === "sport" ? activeGold : idle;
+      document.getElementById("tvModeLiveSport").className = tvMode === "live_sport" ? activeLive : idle;
+    }
+
+    function toggleTvLiveOnly() {
+      tvLiveOnly = !tvLiveOnly;
+      if (!tvLiveOnly && tvMode === "live_sport") {
+        tvMode = "sport";
+      } else if (tvLiveOnly && tvMode === "sport" && selectedTvLeagues.size === 0) {
+        tvMode = "live_sport";
+      }
+      updateTvModeButtons();
+      updateTvLiveOnlyStyle();
+      renderTvSchedule();
+    }
+    let selectedTvLeagues = new Set();
+    let selectedTvSportGenres = new Set();
+
+    function detectProgramSportGenres(p) {
+      if (!p || (!p.is_sport && (!p.sport_tags || p.sport_tags.length === 0))) return [];
+      const tags = p.sport_tags || [];
+      if (tags.some(t => /hockey|shl|allsvenskan|nhl/i.test(t))) return ["Ishockey"];
+      const chClean = prettyChannelName(p.channel_name || "");
+      const hay = `${p.title || ""} ${p.description || ""} ${chClean} ${(p.sport_tags || []).join(" ")} ${(p.categories || []).join(" ")}`.toLowerCase();
+
+      const matched = [];
+      for (const g of TV_SPORT_GENRES) {
+        if (!g.re) continue;
+        if (g.re.test(hay)) matched.push(g.id);
+      }
+
+      // Kanal-ledtrådar om texten inte nämnde grenen explicit
+      if (matched.length === 0) {
+        if (/fotboll/i.test(chClean)) matched.push("Fotboll");
+        else if (/hockey/i.test(chClean)) matched.push("Ishockey");
+        else if (/golf/i.test(chClean)) matched.push("Golf");
+        else if (/tennis/i.test(chClean)) matched.push("Tennis");
+        else if (/vinter/i.test(chClean)) matched.push("Vinter & Skidor");
+        else if (/motor/i.test(chClean)) matched.push("Motorsport");
+        else matched.push("Övrig sport");
+      }
+
+      return matched;
+    }
+
+    function ensureSportModeIfNeeded() {
+      if (tvMode === "all") {
+        tvMode = "sport";
+        updateTvModeButtons();
+      }
+    }
+
+    function toggleTvSportGenre(genreId) {
+      if (selectedTvSportGenres.has(genreId)) {
+        selectedTvSportGenres.delete(genreId);
+      } else {
+        selectedTvSportGenres.add(genreId);
+        ensureSportModeIfNeeded();
+      }
+      renderTvSportGenrePills();
+      renderTvSchedule();
+    }
+
+    function updateResetTvBtn() {
+      const btn = document.getElementById("tvClearAllFiltersBtn");
+      if (!btn) return;
+      const hasCustom =
+        tvMode !== "all" ||
+        tvLiveOnly ||
+        selectedTvLeagues.size > 0 ||
+        selectedTvSportGenres.size > 0 ||
+        selectedTvChannels.size > 0 ||
+        document.getElementById("tvTimeFilter").value !== "today" ||
+        document.getElementById("tvSearchInput").value.trim() !== "";
+      btn.classList.toggle("hidden", !hasCustom);
+    }
+
+    function resetAllTvFilters() {
+      selectedTvLeagues.clear();
+      selectedTvSportGenres.clear();
+      selectedTvChannels.clear();
+      saveSelectedChannels();
+      document.getElementById("tvTimeFilter").value = "today";
+      document.getElementById("tvSearchInput").value = "";
+      tvLiveOnly = false;
+      tvMode = "all";
+      updateTvModeButtons();
+      updateTvLiveOnlyStyle();
+      renderTvLeaguePills();
+      renderTvSportGenrePills();
+      renderTvChannelChips();
+      renderTvSchedule();
+    }
+
+    function renderTvSportGenrePills() {
+      const wrap = document.getElementById("tvSportGenrePills");
+      if (!wrap) return;
+      wrap.innerHTML = TV_SPORT_GENRES.map(g => {
+        const active = selectedTvSportGenres.has(g.id);
+        const cls = active
+          ? "tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white border-sky-400 font-bold shadow-md"
+          : "bg-white/[0.04] border-white/10 text-slate-200 hover:border-sky-400/50 hover:text-white";
+        return `<button type="button" onclick="toggleTvSportGenre('${esc(g.id)}')"
+          class="px-3.5 py-1.5 rounded-full border text-xs transition ${cls}">${esc(g.label)}</button>`;
+      }).join("");
+    }
+    let availableTvChannels = [];
+    let selectedTvChannels = new Set(); // tom = alla kanaler valda
+    let channelPickerOpen = false;
+
+    function prettyChannelName(rawName) {
+      return String(rawName || "")
+        .replace(/^\[[^\]]+\]\s*/, "")
+        .replace(/\s*\(SE\)\s*$/i, "")
+        .trim() || rawName;
+    }
+
+    function loadSavedChannels() {
+      try {
+        const raw = localStorage.getItem("selected_tv_channels");
+        if (raw) {
+          const arr = JSON.parse(raw);
+          if (Array.isArray(arr)) selectedTvChannels = new Set(arr);
+        }
+      } catch {}
+    }
+
+    function saveSelectedChannels() {
+      localStorage.setItem("selected_tv_channels", JSON.stringify([...selectedTvChannels]));
+    }
+
+    function setTvViewMode(view) {
+      tvViewMode = view;
+      localStorage.setItem("tv_view_mode", view);
+      document.getElementById("tvViewGantt").className = view === "gantt"
+        ? "px-3 py-1.5 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition"
+        : "px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+
+      document.getElementById("tvViewList").className = view === "list"
+        ? "px-3 py-1.5 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition"
+        : "px-3 py-1.5 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+
+      const legend = document.getElementById("tvGanttLegend");
+      if (legend) legend.classList.toggle("hidden", view !== "gantt");
+
+      renderTvSchedule();
+    }
+
+    function setTvMode(mode) {
+      tvMode = mode;
+      if (mode === "all") {
+        selectedTvLeagues.clear();
+        selectedTvSportGenres.clear();
+        tvLiveOnly = false;
+      } else if (mode === "live_sport") {
+        selectedTvLeagues.clear();
+        selectedTvSportGenres.clear();
+        tvLiveOnly = true;
+      } else if (mode === "sport") {
+        tvLiveOnly = false;
+      }
+      updateTvModeButtons();
+      updateTvLiveOnlyStyle();
+      renderTvLeaguePills();
+      renderTvSchedule();
+    }
+
+    function toggleTvLeague(leagueId) {
+      if (selectedTvLeagues.has(leagueId)) {
+        selectedTvLeagues.delete(leagueId);
+      } else {
+        selectedTvLeagues.add(leagueId);
+        ensureSportModeIfNeeded();
+      }
+      updateTvModeButtons();
+      renderTvLeaguePills();
+      renderTvSportGenrePills();
+      renderTvSchedule();
+    }
+
+    function renderTvLeaguePills() {
+      const wrap = document.getElementById("tvLeaguePills");
+      wrap.innerHTML = TV_LEAGUES.map(lg => {
+        const active = selectedTvLeagues.has(lg.id);
+        const cls = active
+          ? "bg-gradient-to-r from-amber-300 to-amber-500 border-amber-300 text-slate-950 font-bold shadow-md shadow-amber-500/20"
+          : "bg-white/[0.04] border-white/10 text-slate-200 hover:border-amber-400/50 hover:text-white";
+        return `<button type="button" onclick="toggleTvLeague('${esc(lg.id)}')"
+          class="px-3.5 py-1.5 rounded-full border text-xs transition ${cls}">${esc(lg.label)}</button>`;
+      }).join("");
+    }
+
+    function toggleChannelPicker() {
+      channelPickerOpen = !channelPickerOpen;
+      const box = document.getElementById("tvChannelPicker");
+      box.classList.toggle("hidden", !channelPickerOpen);
+      box.classList.toggle("flex", channelPickerOpen);
+      document.getElementById("channelPickerArrow").innerText = channelPickerOpen ? "▾" : "▸";
+    }
+
+    function toggleTvChannel(chName) {
+      if (selectedTvChannels.size === 0) {
+        selectedTvChannels.add(chName);
+      } else if (selectedTvChannels.has(chName)) {
+        selectedTvChannels.delete(chName);
+      } else {
+        selectedTvChannels.add(chName);
+      }
+      saveSelectedChannels();
+      renderTvChannelChips();
+      renderTvSchedule();
+    }
+
+    function applyChannelPreset(preset) {
+      selectedTvChannels.clear();
+      if (preset === "basic") {
+        const basics = ["svt1", "svt 1", "svt2", "svt 2", "tv3", "tv4", "kanal 5", "tv6", "sjuan", "tv8", "kanal 9"];
+        availableTvChannels.forEach(ch => {
+          const cleanLow = prettyChannelName(ch).toLowerCase();
+          if (basics.some(b => cleanLow.startsWith(b))) selectedTvChannels.add(ch);
+        });
+      } else if (preset === "sport") {
+        availableTvChannels.forEach(ch => {
+          const cleanLow = prettyChannelName(ch).toLowerCase();
+          if (/(sport|hockey|fotboll|eurosport|viaplay|c more|discovery\+|max sport)/.test(cleanLow)) {
+            selectedTvChannels.add(ch);
+          }
+        });
+      } else if (preset === "none") {
+        if (!channelPickerOpen) toggleChannelPicker();
+      }
+      saveSelectedChannels();
+      renderTvChannelChips();
+      renderTvSchedule();
+    }
+
+    function renderTvChannelChips() {
+      const container = document.getElementById("tvChannelPicker");
+      const badge = document.getElementById("selectedChannelsBadge");
+
+      if (selectedTvChannels.size === 0) {
+        badge.innerText = `Alla (${availableTvChannels.length})`;
+      } else {
+        badge.innerText = `${selectedTvChannels.size} valda`;
+      }
+
+      container.innerHTML = availableTvChannels.map(ch => {
+        const active = selectedTvChannels.has(ch);
+        const cls = active
+          ? "bg-emerald-500/20 border-emerald-400/60 text-emerald-200 font-semibold"
+          : "bg-white/[0.04] border-white/10 text-slate-300 hover:border-white/30";
+        return `<button type="button" onclick="toggleTvChannel('${esc(ch)}')"
+          class="px-3 py-1 rounded-lg border text-xs transition ${cls}" title="${esc(ch)}">${esc(prettyChannelName(ch))}</button>`;
+      }).join("");
+    }
+
+    async function loadTvSchedule(force = false) {
+      const countEl = document.getElementById("tvCountInfo");
+      countEl.innerText = "Hämtar svensk TV-tablå...";
+
+      const nowIso = new Date(Date.now() - 2 * 3600 * 1000).toISOString();
+      const pageSize = 1000;
+      let offset = 0;
+      let fetched = [];
+
+      try {
+        while (true) {
+          const { data, error } = await db
+            .from("tv_schedule")
+            .select("*")
+            .gte("end_time", nowIso)
+            .order("start_time", { ascending: true })
+            .range(offset, offset + pageSize - 1);
+
+          if (error) {
+            countEl.innerText = "Kunde inte läsa tv_schedule: " + error.message;
+            document.getElementById("tvEmptyBox").classList.remove("hidden");
+            document.getElementById("tvEmptyMsg").innerText =
+              "Tabellen tv_schedule kunde inte läsas. Skapa den i Supabase och kör epg_agent.py.";
+            return;
+          }
+
+          const rows = data || [];
+          fetched = fetched.concat(rows);
+          if (rows.length < pageSize || fetched.length >= 6000) break;
+          offset += pageSize;
+        }
+      } catch (err) {
+        countEl.innerText = "Fel vid hämtning av TV-tablå: " + err.message;
+        return;
+      }
+
+      tvPrograms = fetched;
+      tvProgramMap = new Map(tvPrograms.map(p => [p.id, p]));
+      tvScheduleLoaded = true;
+      availableTvChannels = [...new Set(tvPrograms.map(p => p.channel_name).filter(Boolean))].sort((a, b) =>
+        prettyChannelName(a).localeCompare(prettyChannelName(b), "sv")
+      );
+
+      loadSavedChannels();
+      selectedTvChannels = new Set([...selectedTvChannels].filter(ch => availableTvChannels.includes(ch)));
+
+      renderTvLeaguePills();
+      renderTvSportGenrePills();
+      renderTvChannelChips();
+      renderTvSchedule();
+      renderMatchesSummary();
+      if (force) showToast("✓ TV-tablån uppdaterad!");
+    }
+
+    function formatTimeSv(dateObj) {
+      return dateObj.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function formatDayHeaderSv(dateObj) {
+      const now = new Date();
+      const todayKey = now.toDateString();
+      const tomorrow = new Date(now);
+      tomorrow.setDate(now.getDate() + 1);
+      const key = dateObj.toDateString();
+
+      const full = dateObj.toLocaleDateString("sv-SE", { weekday: "long", day: "numeric", month: "long" });
+      const cap = full.charAt(0).toUpperCase() + full.slice(1);
+      if (key === todayKey) return `Idag • ${cap}`;
+      if (key === tomorrow.toDateString()) return `Imorgon • ${cap}`;
+      return cap;
+    }
+
+    function openTvProgramModal(programId) {
+      const p = tvProgramMap.get(programId);
+      if (!p) return;
+
+      const start = new Date(p.start_time);
+      const end = new Date(p.end_time);
+      const now = new Date();
+      const isLive = start <= now && end >= now;
+
+      const badges = [
+        `<span class="bg-white/[0.1] border border-white/15 text-white text-xs font-semibold px-2.5 py-0.5 rounded-md">${esc(prettyChannelName(p.channel_name))}</span>`
+      ];
+      if (isLive) {
+        badges.push(`<span class="bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[11px] font-bold px-2.5 py-0.5 rounded-full">● Live nu</span>`);
+      }
+      (p.sport_tags || []).forEach(lg => {
+        badges.push(`<span class="bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(lg)}</span>`);
+      });
+      if ((!p.sport_tags || p.sport_tags.length === 0) && p.is_sport) {
+        badges.push(`<span class="bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">Sport</span>`);
+      }
+
+      document.getElementById("tvModalBadges").innerHTML = badges.join("");
+      document.getElementById("tvModalTitle").innerText = p.title;
+      document.getElementById("tvModalTime").innerText =
+        `${formatDayHeaderSv(start)}  •  ${formatTimeSv(start)} – ${formatTimeSv(end)}`;
+      document.getElementById("tvModalDesc").innerText =
+        p.description || "Ingen programbeskrivning tillgänglig.";
+
+      const progWrap = document.getElementById("tvModalProgressWrap");
+      if (isLive) {
+        const pct = Math.max(2, Math.min(100, Math.round(((now - start) / (end - start)) * 100)));
+        document.getElementById("tvModalProgressBar").style.width = `${pct}%`;
+        progWrap.classList.remove("hidden");
+      } else {
+        progWrap.classList.add("hidden");
+      }
+
+      document.getElementById("tvProgramModal").classList.replace("hidden", "flex");
+    }
+
+    function closeTvProgramModal() {
+      document.getElementById("tvProgramModal").classList.replace("flex", "hidden");
+    }
+
+    function scrollGanttToNow() {
+      const scrollers = document.querySelectorAll(".gantt-scroll[data-now-x]");
+      if (scrollers.length === 0) {
+        showToast("Nu-linjen syns bara i dagens schema.");
+        return;
+      }
+      scrollers.forEach(el => {
+        const x = parseFloat(el.dataset.nowX || "0");
+        el.scrollTo({ left: Math.max(0, x - 180), behavior: "smooth" });
+      });
+    }
+
+    function nudgeGantt(hours) {
+      const scrollers = document.querySelectorAll(".gantt-scroll");
+      scrollers.forEach(el => {
+        const ppm = parseFloat(el.dataset.pxPerMin || "3.5");
+        const delta = Math.round(hours * 60 * ppm);
+        el.scrollBy({ left: delta, behavior: "smooth" });
+      });
+    }
+
+    // Koppla mushjulet (horisontell scroll) och klicka-och-dra på alla Gantt-scheman
+    function bindGanttInteractions() {
+      document.querySelectorAll(".gantt-scroll").forEach(el => {
+        if (el.dataset.boundInteract) return;
+        el.dataset.boundInteract = "1";
+
+        // 1. Mushjul -> scrolla framåt/bakåt i tidslinjen (släpper igenom vertikalt vid ändarna)
+        el.addEventListener("wheel", e => {
+          if (e.ctrlKey || e.altKey) return;
+          if (el.scrollWidth <= el.clientWidth) return;
+
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            const maxScroll = el.scrollWidth - el.clientWidth;
+            const atLeft = el.scrollLeft <= 1 && e.deltaY < 0;
+            const atRight = el.scrollLeft >= maxScroll - 1 && e.deltaY > 0;
+
+            if (!atLeft && !atRight) {
+              e.preventDefault();
+              el.scrollLeft += e.deltaY * 1.15;
+            }
+          }
+        }, { passive: false });
+
+        // 2. Klicka & dra (panorering med musen utan att råka öppna modal)
+        let isDown = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let didDrag = false;
+
+        el.addEventListener("mousedown", e => {
+          if (e.button !== 0) return;
+          isDown = true;
+          didDrag = false;
+          startX = e.pageX;
+          startScrollLeft = el.scrollLeft;
+          el.classList.add("is-dragging");
+        });
+
+        const stopDrag = () => {
+          if (!isDown) return;
+          isDown = false;
+          el.classList.remove("is-dragging");
+        };
+
+        el.addEventListener("mousemove", e => {
+          if (!isDown) return;
+          const dx = e.pageX - startX;
+          if (Math.abs(dx) > 5) didDrag = true;
+          if (didDrag) {
+            e.preventDefault();
+            el.scrollLeft = startScrollLeft - dx;
+          }
+        });
+
+        el.addEventListener("mouseup", stopDrag);
+        el.addEventListener("mouseleave", stopDrag);
+
+        // Förhindra oavsiktligt klick på programblock direkt efter en dragning
+        el.addEventListener("click", e => {
+          if (didDrag) {
+            e.preventDefault();
+            e.stopPropagation();
+            didDrag = false;
+          }
+        }, true);
+      });
+    }
+
+    function renderGanttForDay(dayDate, items, timeMode, now) {
+      const isToday = dayDate.toDateString() === now.toDateString();
+
+      // Bestäm tidsfönster (starttimme -> sluttid) för dagen
+      let startHour = 6;
+      let endHour = 24;
+
+      if (timeMode === "tonight" && isToday) {
+        startHour = 17;
+        endHour = 24;
+      } else if (timeMode === "today" && isToday) {
+        startHour = Math.max(0, now.getHours() - 1);
+        endHour = 24;
+      } else {
+        // Anpassa efter tidigaste matchande program den dagen (runda ner till hel timme)
+        let minH = 23;
+        items.forEach(p => {
+          const s = new Date(p.start_time);
+          const h = s.toDateString() === dayDate.toDateString() ? s.getHours() : 0;
+          if (h < minH) minH = h;
+        });
+        startHour = Math.max(0, Math.min(minH, 18));
+        endHour = 24;
+      }
+
+      const winStart = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), startHour, 0, 0, 0);
+      const winEnd = new Date(dayDate.getFullYear(), dayDate.getMonth(), dayDate.getDate(), 23, 59, 59, 999);
+      const totalMinutes = Math.max(60, Math.round((winEnd - winStart) / 60000) + 1);
+      // Anpassa skalan dynamiskt så schemat fyller hela skärmbredden snyggt på widescreen
+      const availTrack = Math.max(900, Math.min(window.innerWidth, 1920) - 270);
+      const basePxPerMin = (endHour - startHour) <= 8 ? 3.8 : 3.2;
+      const pxPerMin = Math.max(basePxPerMin, availTrack / totalMinutes);
+      const trackWidth = Math.round(totalMinutes * pxPerMin);
+
+      // Gruppera program per kanal
+      const byChannel = new Map();
+      items.forEach(p => {
+        const s = new Date(p.start_time);
+        const e = new Date(p.end_time);
+        if (e <= winStart || s >= winEnd) return;
+        if (!byChannel.has(p.channel_name)) byChannel.set(p.channel_name, []);
+        byChannel.get(p.channel_name).push(p);
+      });
+
+      const sortedChannels = [...byChannel.keys()].sort((a, b) =>
+        prettyChannelName(a).localeCompare(prettyChannelName(b), "sv")
+      );
+
+      if (sortedChannels.length === 0) return "";
+
+      // Tidsmarkeringar (varje halvtimme)
+      let ticksHtml = "";
+      let gridLinesHtml = "";
+      for (let h = startHour; h < endHour; h++) {
+        const minOffset = (h - startHour) * 60;
+        const leftPx = Math.round(minOffset * pxPerMin);
+        const label = `${String(h).padStart(2, "0")}:00`;
+        ticksHtml += `<div style="left:${leftPx}px" class="absolute top-0 bottom-0 flex items-center pl-2 text-[11px] font-semibold text-amber-200/90 border-l border-white/15">${label}</div>`;
+        gridLinesHtml += `<div style="left:${leftPx}px" class="absolute top-0 bottom-0 border-l border-white/[0.08] pointer-events-none"></div>`;
+
+        const halfLeft = Math.round((minOffset + 30) * pxPerMin);
+        ticksHtml += `<div style="left:${halfLeft}px" class="absolute top-0 bottom-0 flex items-center pl-1.5 text-[10px] text-slate-500 border-l border-white/[0.06]">:30</div>`;
+        gridLinesHtml += `<div style="left:${halfLeft}px" class="absolute top-0 bottom-0 border-l border-dashed border-white/[0.04] pointer-events-none"></div>`;
+      }
+
+      // Nu-linje
+      let nowX = null;
+      let nowLineHtml = "";
+      if (isToday && now >= winStart && now <= winEnd) {
+        nowX = Math.round(((now - winStart) / 60000) * pxPerMin);
+        nowLineHtml = `<div style="left:${nowX}px" class="gantt-now-line"><div class="gantt-now-dot"></div></div>`;
+      }
+
+      // Kanalrader
+      const rowsHtml = sortedChannels.map(chName => {
+        const chPrograms = byChannel.get(chName);
+        const cleanCh = prettyChannelName(chName);
+
+        const blocksHtml = chPrograms.map(p => {
+          const s = new Date(p.start_time);
+          const e = new Date(p.end_time);
+          const clippedStart = s < winStart ? winStart : s;
+          const clippedEnd = e > winEnd ? winEnd : e;
+
+          const leftPx = Math.round(((clippedStart - winStart) / 60000) * pxPerMin);
+          const widthPx = Math.max(36, Math.round(((clippedEnd - clippedStart) / 60000) * pxPerMin) - 3);
+          const isLive = s <= now && e >= now;
+          const hasLeague = (p.sport_tags || []).length > 0;
+
+          let colorCls = "gantt-other";
+          if (hasLeague) {
+            colorCls = "gantt-league";
+          } else if (p.is_sport) {
+            colorCls = "gantt-sport";
+          }
+          const liveAccent = isLive ? "gantt-live-accent" : "";
+          const leagueTag = hasLeague && widthPx > 140
+            ? `<span class="ml-1.5 text-[10px] font-bold text-amber-300">${esc(p.sport_tags[0])}</span>`
+            : "";
+
+          return `
+            <button type="button"
+              onclick="openTvProgramModal('${esc(p.id)}')"
+              style="left:${leftPx}px; width:${widthPx}px"
+              class="gantt-block text-left ${colorCls} ${liveAccent}"
+              title="${esc(cleanCh)} • ${formatTimeSv(s)}–${formatTimeSv(e)} • ${esc(p.title)}">
+              <div class="flex items-center justify-between gap-1 text-[10px] leading-tight opacity-85 truncate">
+                <span class="font-semibold">${isLive ? "● " : ""}${formatTimeSv(s)}–${formatTimeSv(e)}</span>
+                ${leagueTag}
+              </div>
+              <div class="text-xs font-bold leading-snug truncate mt-0.5">${esc(p.title)}</div>
+            </button>
+          `;
+        }).join("");
+
+        return `
+          <div class="flex border-b border-white/[0.06]">
+            <div class="w-40 sm:w-52 shrink-0 sticky left-0 z-20 gantt-sticky-col backdrop-blur-md px-3.5 flex items-center">
+              <span class="text-xs font-semibold text-slate-200 truncate" title="${esc(chName)}">${esc(cleanCh)}</span>
+            </div>
+            <div class="gantt-row shrink-0" style="width:${trackWidth}px">
+              ${gridLinesHtml}
+              ${nowLineHtml}
+              ${blocksHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const nowAttr = nowX !== null ? `data-now-x="${nowX}"` : "";
+
+      return `
+        <div class="space-y-3">
+          <h3 class="font-display text-xl font-bold text-amber-200/95">
+            ${esc(formatDayHeaderSv(dayDate))}
+          </h3>
+          <div class="glass-panel rounded-2xl overflow-hidden border border-white/10">
+            <div class="gantt-scroll" ${nowAttr} data-px-per-min="${pxPerMin}">
+              <div style="min-width:${trackWidth + 208}px">
+                <!-- Tidsaxel -->
+                <div class="flex gantt-sticky-head sticky top-0 z-30 h-10">
+                  <div class="w-40 sm:w-52 shrink-0 sticky left-0 z-30 gantt-sticky-col px-3.5 flex items-center text-[11px] uppercase tracking-wider font-bold text-slate-400">
+                    Kanal (${sortedChannels.length})
+                  </div>
+                  <div class="relative shrink-0 h-full" style="width:${trackWidth}px">
+                    ${ticksHtml}
+                    ${nowX !== null ? `<div style="left:${nowX}px" class="gantt-now-line"><div class="gantt-now-dot"></div></div>` : ""}
+                  </div>
+                </div>
+                <!-- Kanalrader -->
+                <div>${rowsHtml}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTvListView(groups, now) {
+      return [...groups.values()].map(group => {
+        const cardsHtml = group.items.slice(0, 200).map(p => {
+          const start = new Date(p.start_time);
+          const end = new Date(p.end_time);
+          const isLive = start <= now && end >= now;
+          const pct = isLive
+            ? Math.max(2, Math.min(100, Math.round(((now - start) / (end - start)) * 100)))
+            : 0;
+
+          const leagueBadges = (p.sport_tags || [])
+            .map(lg => `<span class="bg-amber-400/15 border border-amber-400/45 text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(lg)}</span>`)
+            .join("");
+
+          const sportBadge = !leagueBadges && p.is_sport
+            ? `<span class="bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Sport</span>`
+            : "";
+
+          return `
+            <div onclick="openTvProgramModal('${esc(p.id)}')"
+              class="cursor-pointer glass-panel rounded-2xl p-4 sm:p-5 border ${isLive ? "border-rose-500/50 shadow-lg shadow-rose-500/10" : "border-white/10"} hover:border-amber-400/40 transition flex flex-col sm:flex-row gap-4 sm:items-center justify-between">
+              <div class="flex gap-4 items-start min-w-0 flex-1">
+                <div class="w-24 shrink-0 text-left sm:text-center bg-white/[0.04] border border-white/10 rounded-xl px-2.5 py-2">
+                  <div class="text-base font-bold text-amber-300 leading-none">${formatTimeSv(start)}</div>
+                  <div class="text-[11px] text-slate-400 mt-1">– ${formatTimeSv(end)}</div>
+                  ${isLive ? `<div class="mt-1.5 inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-400"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>Live</div>` : ""}
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="bg-white/[0.08] border border-white/10 text-slate-100 text-xs font-semibold px-2.5 py-0.5 rounded-md">
+                      ${esc(prettyChannelName(p.channel_name))}
+                    </span>
+                    ${leagueBadges}
+                    ${sportBadge}
+                  </div>
+                  <h4 class="font-bold text-base text-white leading-snug">${esc(p.title)}</h4>
+                  ${p.description ? `<p class="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">${esc(p.description)}</p>` : ""}
+                  ${isLive ? `
+                    <div class="w-full max-w-xs h-1 bg-white/10 rounded-full overflow-hidden mt-2.5">
+                      <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400" style="width: ${pct}%"></div>
+                    </div>` : ""}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-3">
+            <h3 class="font-display text-xl font-bold text-amber-200/95 border-b border-white/10 pb-2">
+              ${esc(formatDayHeaderSv(group.date))}
+            </h3>
+            <div class="space-y-2.5">${cardsHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTvSchedule() {
+      const timeMode = document.getElementById("tvTimeFilter").value;
+      const q = document.getElementById("tvSearchInput").value.trim().toLowerCase();
+      const now = new Date();
+
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+      const tonightStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 17, 0, 0);
+      const startOfTomorrow = new Date(startOfToday);
+      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+      const endOfTomorrow = new Date(startOfTomorrow);
+      endOfTomorrow.setHours(23, 59, 59, 999);
+
+      const filtered = tvPrograms.filter(p => {
+        const start = new Date(p.start_time);
+        const end = new Date(p.end_time);
+
+        if (end < now) return false;
+        if (selectedTvChannels.size > 0 && !selectedTvChannels.has(p.channel_name)) return false;
+        if ((tvMode === "sport" || tvMode === "live_sport") && !p.is_sport) return false;
+        if ((tvLiveOnly || tvMode === "live_sport") && !isLiveBroadcast(p)) return false;
+
+        if (selectedTvLeagues.size > 0) {
+          const tags = p.sport_tags || [];
+          const hasLeague = [...selectedTvLeagues].some(lg => tags.includes(lg));
+          if (!hasLeague) return false;
+        }
+
+        if (selectedTvSportGenres.size > 0) {
+          const pGenres = detectProgramSportGenres(p);
+          const hasGenre = [...selectedTvSportGenres].some(g => pGenres.includes(g));
+          if (!hasGenre) return false;
+        }
+
+        if (timeMode === "today") {
+          if (start > endOfToday) return false;
+        } else if (timeMode === "tonight") {
+          if (end < tonightStart || start > endOfToday) return false;
+        } else if (timeMode === "tomorrow") {
+          if (start < startOfTomorrow || start > endOfTomorrow) return false;
+        }
+
+        if (q) {
+          const hay = `${p.title} ${p.description || ""} ${p.channel_name} ${(p.sport_tags || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      const countEl = document.getElementById("tvCountInfo");
+      const emptyBox = document.getElementById("tvEmptyBox");
+      const container = document.getElementById("tvScheduleContainer");
+
+      updateResetTvBtn();
+      const uniqueChCount = new Set(filtered.map(p => p.channel_name)).size;
+      countEl.innerText = `Visar ${filtered.length} program på ${uniqueChCount} kanaler`;
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove("hidden");
+        document.getElementById("tvEmptyMsg").innerText =
+          tvPrograms.length === 0
+            ? "TV-tablån är tom just nu."
+            : "Inga program eller matcher matchade dina valda filter.";
+        container.innerHTML = "";
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      // Gruppera per lokal dag
+      const groups = new Map();
+      for (const p of filtered) {
+        const start = new Date(p.start_time);
+        // Om ett program började igår men pågår idag -> lägg under idag
+        const anchor = (start < startOfToday && new Date(p.end_time) >= now) ? startOfToday : start;
+        const dayKey = anchor.toDateString();
+        if (!groups.has(dayKey)) groups.set(dayKey, { date: anchor, items: [] });
+        groups.get(dayKey).items.push(p);
+      }
+
+      if (tvViewMode === "gantt") {
+        container.innerHTML = [...groups.values()]
+          .map(g => renderGanttForDay(g.date, g.items, timeMode, now))
+          .join("");
+        bindGanttInteractions();
+        // Scrolla automatiskt fram till "Nu"-linjen om den finns
+        setTimeout(() => {
+          document.querySelectorAll(".gantt-scroll[data-now-x]").forEach(el => {
+            const x = parseFloat(el.dataset.nowX || "0");
+            el.scrollLeft = Math.max(0, x - 140);
+          });
+        }, 30);
+      } else {
+        container.innerHTML = renderTvListView(groups, now);
+      }
+    }
+
+    // === VY 5: SUMMERING AV LIVE-MATCHER ===
+    function setMatchScope(scope) {
+      matchScope = scope;
+      document.getElementById("matchScopeLeagues").className = scope === "leagues"
+        ? "py-2 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition"
+        : "py-2 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+
+      document.getElementById("matchScopeAll").className = scope === "all"
+        ? "py-2 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition"
+        : "py-2 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+
+      if (scope === "all") selectedMatchLeagues.clear();
+      renderMatchLeaguePills();
+      renderMatchesSummary();
+    }
+
+    function toggleMatchLeague(leagueId) {
+      if (selectedMatchLeagues.has(leagueId)) {
+        selectedMatchLeagues.delete(leagueId);
+      } else {
+        selectedMatchLeagues.add(leagueId);
+        if (matchScope !== "leagues") {
+          matchScope = "leagues";
+          document.getElementById("matchScopeLeagues").className =
+            "py-2 rounded-lg font-bold tab-active bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-sm transition";
+          document.getElementById("matchScopeAll").className =
+            "py-2 rounded-lg font-medium text-slate-300 hover:text-white hover:bg-white/[0.06] transition";
+        }
+      }
+      renderMatchLeaguePills();
+      renderMatchesSummary();
+    }
+
+    function renderMatchLeaguePills() {
+      const wrap = document.getElementById("matchLeaguePills");
+      if (!wrap) return;
+      wrap.innerHTML = TV_LEAGUES.map(lg => {
+        const active = selectedMatchLeagues.has(lg.id);
+        const cls = active
+          ? "bg-gradient-to-r from-amber-300 to-amber-500 border-amber-300 text-slate-950 font-bold shadow-md shadow-amber-500/20"
+          : "bg-white/[0.04] border-white/10 text-slate-200 hover:border-amber-400/50 hover:text-white";
+        return `<button type="button" onclick="toggleMatchLeague('${esc(lg.id)}')"
+          class="px-3.5 py-1.5 rounded-full border text-xs transition ${cls}">${esc(lg.label)}</button>`;
+      }).join("");
+    }
+
+    function cleanMatchDisplayTitle(title) {
+      return String(title || "")
+        .replace(/^live\s*:\s*/i, "")
+        .replace(/^(fotboll|damfotboll|ishockey)\s*:\s*/i, "")
+        .trim();
+    }
+
+    function renderMatchesSummary() {
+      const now = new Date();
+      const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+      const tonightStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18, 0, 0);
+      const startOfTomorrow = new Date(startOfToday);
+      startOfTomorrow.setDate(startOfTomorrow.getDate() + 1);
+      const endOfTomorrow = new Date(startOfTomorrow);
+      endOfTomorrow.setHours(23, 59, 59, 999);
+
+      // Alla kommande/pågående direktsända matcher
+      const allLiveMatches = tvPrograms.filter(p => {
+        const end = new Date(p.end_time);
+        if (end < now) return false;
+        return isLiveMatch(p);
+      });
+
+      // Beräkna KPI-summering över dina 4 ligor + totalt
+      const baseForKpi = matchScope === "leagues"
+        ? allLiveMatches.filter(p => (p.sport_tags || []).length > 0)
+        : allLiveMatches;
+
+      const liveNowCount = baseForKpi.filter(p => new Date(p.start_time) <= now && new Date(p.end_time) >= now).length;
+      const todayCount = baseForKpi.filter(p => new Date(p.start_time) <= endOfToday).length;
+      const totalCount = baseForKpi.length;
+
+      const leagueCounts = {};
+      TV_LEAGUES.forEach(lg => {
+        leagueCounts[lg.id] = allLiveMatches.filter(p => (p.sport_tags || []).includes(lg.id)).length;
+      });
+
+      const summaryEl = document.getElementById("matchesSummaryCards");
+      if (summaryEl) {
+        summaryEl.innerHTML = `
+          <div class="bg-white/[0.04] border border-rose-500/30 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-rose-300 font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>Pågår live nu
+            </div>
+            <div class="text-2xl font-extrabold text-white mt-1">${liveNowCount}</div>
+          </div>
+          <div class="bg-white/[0.04] border border-amber-400/25 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Live idag</div>
+            <div class="text-2xl font-extrabold text-white mt-1">${todayCount}</div>
+          </div>
+          <div class="bg-white/[0.04] border border-white/10 rounded-xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Kommande 5 dagar</div>
+            <div class="text-2xl font-extrabold text-white mt-1">${totalCount}</div>
+          </div>
+          <div class="bg-white/[0.04] border border-white/10 rounded-xl p-3.5 text-xs space-y-1">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1">Per liga (5 dgr)</div>
+            <div class="flex justify-between"><span class="text-slate-300">Premier League</span><span class="font-bold text-amber-300">${leagueCounts["Premier League"]}</span></div>
+            <div class="flex justify-between"><span class="text-slate-300">Champions League</span><span class="font-bold text-amber-300">${leagueCounts["Champions League"]}</span></div>
+            <div class="flex justify-between"><span class="text-slate-300">SHL / HA</span><span class="font-bold text-amber-300">${leagueCounts["SHL"]} / ${leagueCounts["HockeyAllsvenskan"]}</span></div>
+          </div>
+        `;
+      }
+
+      const timeMode = document.getElementById("matchTimeFilter").value;
+      const q = document.getElementById("matchSearchInput").value.trim().toLowerCase();
+
+      const filtered = baseForKpi.filter(p => {
+        const start = new Date(p.start_time);
+        const end = new Date(p.end_time);
+
+        if (selectedMatchLeagues.size > 0) {
+          const tags = p.sport_tags || [];
+          if (![...selectedMatchLeagues].some(lg => tags.includes(lg))) return false;
+        }
+
+        if (timeMode === "live_now") {
+          if (!(start <= now && end >= now)) return false;
+        } else if (timeMode === "today") {
+          if (start > endOfToday) return false;
+        } else if (timeMode === "tonight") {
+          if (end < tonightStart || start > endOfToday) return false;
+        } else if (timeMode === "tomorrow") {
+          if (start < startOfTomorrow || start > endOfTomorrow) return false;
+        }
+
+        if (q) {
+          const hay = `${p.title} ${p.description || ""} ${p.channel_name} ${(p.sport_tags || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+
+        return true;
+      });
+
+      const countEl = document.getElementById("matchesCountInfo");
+      const emptyBox = document.getElementById("matchesEmptyBox");
+      const container = document.getElementById("matchesContainer");
+
+      countEl.innerText = `Visar ${filtered.length} direktsända ${filtered.length === 1 ? "match" : "matcher"}`;
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove("hidden");
+        document.getElementById("matchesEmptyMsg").innerText =
+          tvPrograms.length === 0
+            ? "TV-tablån är tom just nu. Kör epg_agent.py för att hämta veckans matcher."
+            : "Inga direktsända matcher matchade dina valda filter.";
+        container.innerHTML = "";
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      // Gruppera per dag
+      const groups = new Map();
+      for (const p of filtered) {
+        const start = new Date(p.start_time);
+        const anchor = (start < startOfToday && new Date(p.end_time) >= now) ? startOfToday : start;
+        const dayKey = anchor.toDateString();
+        if (!groups.has(dayKey)) groups.set(dayKey, { date: anchor, items: [] });
+        groups.get(dayKey).items.push(p);
+      }
+
+      container.innerHTML = [...groups.values()].map(group => {
+        const cards = group.items.map(p => {
+          const start = new Date(p.start_time);
+          const end = new Date(p.end_time);
+          const isLive = start <= now && end >= now;
+          const pct = isLive
+            ? Math.max(2, Math.min(100, Math.round(((now - start) / (end - start)) * 100)))
+            : 0;
+
+          const leagueBadges = (p.sport_tags || [])
+            .map(lg => `<span class="bg-amber-400/15 border border-amber-400/45 text-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">${esc(lg)}</span>`)
+            .join("");
+
+          const sportBadge = !leagueBadges
+            ? `<span class="bg-emerald-500/15 border border-emerald-400/35 text-emerald-200 text-[11px] font-semibold px-2 py-0.5 rounded-full">Live-sport</span>`
+            : "";
+
+          return `
+            <div onclick="openTvProgramModal('${esc(p.id)}')"
+              class="cursor-pointer glass-panel rounded-2xl p-4 border ${isLive ? "border-rose-500/55 shadow-lg shadow-rose-500/15" : "border-white/10"} hover:border-amber-400/45 transition flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${isLive ? `<span class="inline-flex items-center gap-1 bg-rose-500/20 border border-rose-400/50 text-rose-300 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full"><span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>Live nu</span>` : ""}
+                  ${leagueBadges}
+                  ${sportBadge}
+                </div>
+                <span class="text-sm font-extrabold text-amber-300 shrink-0">${formatTimeSv(start)}</span>
+              </div>
+
+              <div>
+                <h4 class="font-bold text-base text-white leading-snug">${esc(cleanMatchDisplayTitle(p.title))}</h4>
+                ${p.description ? `<p class="text-xs text-slate-400 mt-1 leading-relaxed line-clamp-2">${esc(p.description)}</p>` : ""}
+              </div>
+
+              <div class="space-y-2 pt-2.5 border-t border-white/10">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="bg-white/[0.08] border border-white/10 text-slate-100 font-semibold px-2.5 py-0.5 rounded-md">
+                    📺 ${esc(prettyChannelName(p.channel_name))}
+                  </span>
+                  <span class="text-slate-400">${formatTimeSv(start)} – ${formatTimeSv(end)}</span>
+                </div>
+                ${isLive ? `
+                  <div class="w-full h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-rose-500 to-amber-400" style="width: ${pct}%"></div>
+                  </div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="space-y-3">
+            <h3 class="font-display text-xl font-bold text-amber-200/95 border-b border-white/10 pb-2 flex items-center justify-between">
+              <span>${esc(formatDayHeaderSv(group.date))}</span>
+              <span class="text-xs font-sans font-semibold text-slate-400">${group.items.length} ${group.items.length === 1 ? "match" : "matcher"}</span>
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4">${cards}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // === DYNAMISKT & MANUELLT MOBILLÄGE ===
+    // "auto" = aktivt på skärmar <= 768px, "on" = alltid mobillayout, "off" = alltid desktop-layout
+    let mobileLayoutPref = localStorage.getItem("wtw_mobile_mode") || "auto";
+    let _prevIsMobileView = null;
+
+    function isMobileLayoutActive() {
+      if (mobileLayoutPref === "on") return true;
+      if (mobileLayoutPref === "off") return false;
+      return window.innerWidth <= 768;
+    }
+
+    function applyMobileLayout(mode, { syncView = false } = {}) {
+      mobileLayoutPref = mode;
+      localStorage.setItem("wtw_mobile_mode", mode);
+
+      const root = document.documentElement;
+      if (mode === "on") {
+        root.setAttribute("data-mobile", "on");
+      } else if (mode === "off") {
+        root.setAttribute("data-mobile", "off");
+      } else {
+        root.removeAttribute("data-mobile");
+      }
+
+      const activeNow = isMobileLayoutActive();
+      const btn = document.getElementById("mobileToggleBtn");
+      const label = document.getElementById("mobileToggleLabel");
+
+      if (btn) btn.classList.toggle("is-active", activeNow);
+      if (label) {
+        if (mode === "on") label.innerText = "Mobil";
+        else if (mode === "off") label.innerText = "Dator";
+        else label.innerText = activeNow ? "Mobil (Auto)" : "Auto";
+      }
+
+      // Vid första laddning eller när man slår på mobilläge: använd smidig listvy om ingen egen vy sparats på mobil
+      if (syncView && activeNow && !localStorage.getItem("tv_view_mode")) {
+        setTvViewMode("list");
+      }
+
+      _prevIsMobileView = activeNow;
+      if (tvScheduleLoaded) {
+        renderTvSchedule();
+      }
+    }
+
+    function cycleMobileLayoutMode() {
+      const order = ["auto", "on", "off"];
+      const next = order[(order.indexOf(mobileLayoutPref) + 1) % order.length];
+      applyMobileLayout(next, { syncView: next === "on" });
+      const labels = {
+        auto: "📱 Mobilläge: Automatiskt (anpassas efter skärmbredd)",
+        on: "📱 Mobilläge: Påtvingat mobilläge",
+        off: "🖥️ Mobilläge: Av (skrivbordslayout)",
+      };
+      showToast(labels[next]);
+    }
+
+    window.addEventListener("resize", () => {
+      const activeNow = isMobileLayoutActive();
+      const label = document.getElementById("mobileToggleLabel");
+      const btn = document.getElementById("mobileToggleBtn");
+      if (btn) btn.classList.toggle("is-active", activeNow);
+      if (label && mobileLayoutPref === "auto") {
+        label.innerText = activeNow ? "Mobil (Auto)" : "Auto";
+      }
+      if (_prevIsMobileView !== null && _prevIsMobileView !== activeNow) {
+        _prevIsMobileView = activeNow;
+        if (activeNow && !localStorage.getItem("tv_view_mode")) {
+          setTvViewMode("list");
+        }
+      }
+    });
+
+    // === TEMA-VÄXLARE (NORDIC MIDNIGHT / NORDIC LIGHT) ===
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("wtw_theme", theme);
+      const icon = document.getElementById("themeToggleIcon");
+      const label = document.getElementById("themeToggleLabel");
+      if (icon && label) {
+        if (theme === "light") {
+          icon.innerText = "🌙";
+          label.innerText = "Mörkt";
+        } else {
+          icon.innerText = "☀️";
+          label.innerText = "Ljust";
+        }
+      }
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "dark";
+      applyTheme(current === "dark" ? "light" : "dark");
+    }
+
+    // Anpassa Gantt-bredden automatiskt när fönstret ändrar storlek
+    let _ganttResizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (tvScheduleLoaded && tvViewMode === "gantt" && !document.getElementById("tvView").classList.contains("hidden")) {
+        clearTimeout(_ganttResizeTimer);
+        _ganttResizeTimer = setTimeout(renderTvSchedule, 180);
+      }
+    });
+
+    // === INSTÄLLNINGAR ===
+    async function openSettings() {
+      const { data } = await db.from("settings").select("*").eq("id", 1).single();
+      if (data) {
+        document.getElementById("setMinRating").value = data.min_imdb_rating;
+        document.getElementById("setMinVotes").value = data.min_votes;
+        document.getElementById("setNtfyTopic").value = data.ntfy_topic || "";
+      }
+      document.getElementById("setBridgeUrl").value = localStorage.getItem("tv_bridge_url") || "";
+      document.getElementById("settingsModal").classList.replace("hidden", "flex");
+    }
+
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.replace("flex", "hidden");
+    }
+
+    async function saveSettings() {
+      const bridgeVal = document.getElementById("setBridgeUrl").value.trim().replace(/\/+$/, "");
+      if (bridgeVal) localStorage.setItem("tv_bridge_url", bridgeVal);
+      else localStorage.removeItem("tv_bridge_url");
+
+      const { error } = await db.from("settings").update({
+        min_imdb_rating: parseFloat(document.getElementById("setMinRating").value),
+        min_votes: parseInt(document.getElementById("setMinVotes").value, 10),
+        ntfy_topic: document.getElementById("setNtfyTopic").value.trim(),
+      }).eq("id", 1);
+
+      await loadTvDevices();
+
+      if (error) {
+        alert("Kunde inte spara: " + error.message);
+      } else {
+        closeSettings();
+        showToast("✓ Inställningar sparade!");
+      }
+    }
+
+    // Stäng modal med Escape eller klick utanför
+    document.getElementById("settingsModal").addEventListener("click", e => {
+      if (e.target.id === "settingsModal") closeSettings();
+    });
+    document.getElementById("tvProgramModal").addEventListener("click", e => {
+      if (e.target.id === "tvProgramModal") closeTvProgramModal();
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeSettings();
+        closeTvProgramModal();
+      }
+    });
+
+    ["searchInput", "typeFilter", "genreFilter", "providerFilter", "ratingFilter", "sortFilter"]
+      .forEach(id => document.getElementById(id).addEventListener("input", () => render(true)));
+
+    ["inspoText", "inspoProvider", "inspoRating"]
+      .forEach(id => document.getElementById(id).addEventListener("input", () => renderInspo(true)));
+
+    document.getElementById("liveSearchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") runLiveSearch();
+    });
+
+    ["tvTimeFilter", "tvSearchInput"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderTvSchedule)
+    );
+
+    ["matchTimeFilter", "matchSearchInput"].forEach(id =>
+      document.getElementById(id).addEventListener("input", renderMatchesSummary)
+    );
+
+    // Initiera tema, aktiv flikstil, kolla Google TV-brygga och hämta data
+    applyTheme(localStorage.getItem("wtw_theme") || "dark");
+    applyMobileLayout(mobileLayoutPref, { syncView: true });
+    setTvViewMode(localStorage.getItem("tv_view_mode") || "gantt");
+    renderTvSportGenrePills();
+    setTvMode("all");
+    setMatchScope("leagues");
+    switchTab("catalog");
+    loadTvDevices();
+    loadData();
+  </script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+name: Kör StreamAgent
+
+on:
+  schedule:
+    - cron: '0 7,18 * * *'   # Kör 2 gånger per dygn (08:00 och 19:00 svensk vintertid)
+  workflow_dispatch:          # Gör att du kan klicka "Run workflow" manuellt
+
+jobs:
+  run-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Kör agent.py
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: python agent.py
