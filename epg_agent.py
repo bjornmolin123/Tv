@@ -4,7 +4,7 @@ import io
 import os
 import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, tzinfo
 from zoneinfo import ZoneInfo
 
 import requests
@@ -23,11 +23,42 @@ EPG_URL = os.environ.get(
 )
 
 DAYS_AHEAD = 5  # Hur många dagar framåt som sparas i Supabase
+
+
+class _SwedenFallbackTZ(tzinfo):
+    """Reservtidszon för Sverige (CET/CEST) om tzdata saknas på Windows."""
+
+    @staticmethod
+    def _last_sunday(year: int, month: int) -> datetime:
+        if month == 12:
+            dt = datetime(year, 12, 31)
+        else:
+            dt = datetime(year, month + 1, 1) - timedelta(days=1)
+        offset = (dt.weekday() + 1) % 7
+        return dt - timedelta(days=offset)
+
+    def _is_dst(self, dt: datetime) -> bool:
+        if dt is None:
+            return False
+        utc_naive = dt.replace(tzinfo=None) - timedelta(hours=1)
+        start = self._last_sunday(utc_naive.year, 3).replace(hour=1)
+        end = self._last_sunday(utc_naive.year, 10).replace(hour=1)
+        return start <= utc_naive < end
+
+    def utcoffset(self, dt):
+        return timedelta(hours=2 if self._is_dst(dt) else 1)
+
+    def dst(self, dt):
+        return timedelta(hours=1 if self._is_dst(dt) else 0)
+
+    def tzname(self, dt):
+        return "CEST" if self._is_dst(dt) else "CET"
+
+
 try:
     SE_TZ = ZoneInfo("Europe/Stockholm")
 except Exception:
-    # Reserv om tzdata saknas på Windows
-    SE_TZ = timezone(timedelta(hours=1))
+    SE_TZ = _SwedenFallbackTZ()
 
 # Svenska huvudkanaler & sportkanaler (inkl. TV4 Sport Live & alla V Sport / Viaplay-kanaler)
 SWEDISH_CHANNEL_KEYWORDS = (
@@ -103,7 +134,6 @@ EXTRA_FOOTBALL_LEAGUES = {
         r"\bprimera\s+divisi[oó]n\b",
         r"\bcopa\s+del\s+rey\b",
         r"\bsupercopa\s+de\s+espa[nñ]a\b",
-        LA_LIGA_CLUB_PATTERN,
     ],
     "Allsvenskan": [
         r"\bfotbollsallsvenskan\b",
@@ -477,9 +507,7 @@ VENUE_TO_TEAM = {
     "canada life centre": "Winnipeg Jets",
 }
 
-# Kortare lagnamn så både hemma- och bortalag ryms snyggt i Gantt-blocken
 SHORT_TEAM_NAMES = {
-    # England
     "tottenham hotspur": "Tottenham",
     "spurs": "Tottenham",
     "manchester united": "Man Utd",
@@ -497,7 +525,6 @@ SHORT_TEAM_NAMES = {
     "ipswich town": "Ipswich",
     "leeds united": "Leeds",
     "coventry city": "Coventry",
-    # Italien / Spanien / Tyskland / Frankrike / Portugal
     "internazionale": "Inter",
     "inter milan": "Inter",
     "fc internazionale milano": "Inter",
@@ -528,7 +555,6 @@ SHORT_TEAM_NAMES = {
     "werder bremen": "Bremen",
     "sporting cp": "Sporting",
     "sporting lisbon": "Sporting",
-    # Allsvenskan
     "ifk göteborg": "IFK Göteborg",
     "if elfsborg": "Elfsborg",
     "ifk norrköping": "Norrköping",
@@ -539,7 +565,6 @@ SHORT_TEAM_NAMES = {
     "mjällby aif": "Mjällby",
     "ik sirius": "Sirius",
     "ifk värnamo": "Värnamo",
-    # SHL & HockeyAllsvenskan
     "frölunda hc": "Frölunda",
     "färjestad bk": "Färjestad",
     "luleå hf": "Luleå",
@@ -574,7 +599,6 @@ SHORT_TEAM_NAMES = {
     "visby/roma hk": "Visby/Roma",
     "tingsryds aif": "Tingsryd",
     "if troja-ljungby": "Troja-Ljungby",
-    # NHL
     "anaheim ducks": "Anaheim",
     "boston bruins": "Boston",
     "buffalo sabres": "Buffalo",
@@ -612,7 +636,6 @@ SHORT_TEAM_NAMES = {
     "winnipeg jets": "Winnipeg",
 }
 
-# Alias för säker jämförelse mellan olika datakällor
 TEAM_ALIASES = {
     "spurs": "tottenham",
     "tottenham hotspur": "tottenham",
@@ -632,7 +655,6 @@ TEAM_ALIASES = {
     "leeds united": "leeds",
     "afc bournemouth": "bournemouth",
     "coventry city": "coventry",
-    # Italien / Spanien / Tyskland / Frankrike / Portugal
     "internazionale": "inter",
     "inter milan": "inter",
     "fc internazionale milano": "inter",
@@ -670,7 +692,6 @@ TEAM_ALIASES = {
     "fc porto": "porto",
     "sporting cp": "sporting",
     "sporting lisbon": "sporting",
-    # Svensk fotboll & hockey
     "hv 71": "hv71",
     "luleå hockey": "luleå",
     "luleå hf": "luleå",
@@ -712,7 +733,6 @@ TEAM_ALIASES = {
     "visby roma hk": "visby roma",
     "visby roma": "visby roma",
     "aik hockey": "aik",
-    # NHL
     "anaheim ducks": "anaheim",
     "boston bruins": "boston",
     "buffalo sabres": "buffalo",
@@ -843,8 +863,8 @@ def detect_sport_and_leagues(title: str, desc: str, categories: list, channel_na
     """
     Returnerar:
     - is_sport: True om programmet är sport
-    - sport_tags: matchade huvudligor (Premier League, Champions League, La Liga, SHL, HockeyAllsvenskan)
-    - match_leagues: alla identifierade ligor (inkl. Serie A, La Liga, Allsvenskan, Bundesliga m.fl.) för lagkoppling
+    - sport_tags: matchade huvudligor
+    - match_leagues: alla identifierade ligor för lagkoppling
     """
     text = f"{title} {desc} {' '.join(categories)}".lower()
     sport_tags = []
@@ -860,75 +880,52 @@ def detect_sport_and_leagues(title: str, desc: str, categories: list, channel_na
             if league not in match_leagues:
                 match_leagues.append(league)
 
+    cat_text = " ".join(categories).lower()
+    ch_low = channel_name.lower()
+    is_sport = bool(match_leagues) or (
+        any(k in cat_text for k in GENERAL_SPORT_KEYWORDS)
+        or any(k in ch_low for k in SPORT_CHANNEL_KEYWORDS)
+        or any(
+            re.search(rf"\b{re.escape(k)}\b", text)
+            for k in (
+                "fotboll", "ishockey", "hockey", "premier league", "champions league",
+                "shl", "nhl", "serie a", "la liga", "spansk fotboll", "bundesliga", "ligue 1"
+            )
+        )
+    )
+
+    # Kontrollera spanska klubb-/stadsnamn ENDAST om programmet redan är sport/fotboll
+    if is_sport and "La Liga" not in match_leagues:
+        if re.search(LA_LIGA_CLUB_PATTERN, text, flags=re.IGNORECASE):
+            match_leagues.append("La Liga")
+
     if "La Liga" in match_leagues and "La Liga" not in sport_tags:
         sport_tags.append("La Liga")
-
-    is_sport = bool(match_leagues)
-    if not is_sport:
-        cat_text = " ".join(categories).lower()
-        ch_low = channel_name.lower()
-        if (
-            any(k in cat_text for k in GENERAL_SPORT_KEYWORDS)
-            or any(k in ch_low for k in SPORT_CHANNEL_KEYWORDS)
-            or any(
-                re.search(rf"\b{re.escape(k)}\b", text)
-                for k in (
-                    "fotboll", "ishockey", "hockey", "premier league", "champions league",
-                    "shl", "nhl", "serie a", "la liga", "spansk fotboll", "bundesliga", "ligue 1"
-                )
-            )
-        ):
-            is_sport = True
 
     return is_sport, sport_tags, match_leagues
 
 
 def fetch_fixturedownload_fixtures(window_start: datetime, window_end: datetime) -> list:
-    """
-    Hämtar matcher för samtliga europeiska & svenska fotbollsligor från fixturedownload.com (öppen JSON).
-    Behåller matcher från 21 dagar bakåt (för repriser) till window_end + 1 dag.
-    """
+    """Hämtar matcher för europeiska & svenska ligor från fixturedownload.com."""
     season_year = window_start.year if window_start.month >= 7 else window_start.year - 1
     cal_year = window_start.year
 
     feeds = {
-        "Premier League": [
-            f"https://fixturedownload.com/feed/json/epl-{season_year}",
-        ],
-        "Champions League": [
-            f"https://fixturedownload.com/feed/json/champions-league-{season_year}",
-        ],
-        "Serie A": [
-            f"https://fixturedownload.com/feed/json/serie-a-{season_year}",
-        ],
+        "Premier League": [f"https://fixturedownload.com/feed/json/epl-{season_year}"],
+        "Champions League": [f"https://fixturedownload.com/feed/json/champions-league-{season_year}"],
+        "Serie A": [f"https://fixturedownload.com/feed/json/serie-a-{season_year}"],
         "La Liga": [
             f"https://fixturedownload.com/feed/json/la-liga-{season_year}",
             f"https://fixturedownload.com/feed/json/la-liga-{season_year}-{season_year + 1}",
         ],
-        "Allsvenskan": [
-            f"https://fixturedownload.com/feed/json/allsvenskan-{cal_year}",
-        ],
-        "Bundesliga": [
-            f"https://fixturedownload.com/feed/json/bundesliga-{season_year}",
-        ],
-        "Ligue 1": [
-            f"https://fixturedownload.com/feed/json/ligue-1-{season_year}",
-        ],
-        "Primeira Liga": [
-            f"https://fixturedownload.com/feed/json/primeira-liga-{season_year}",
-        ],
-        "Europa League": [
-            f"https://fixturedownload.com/feed/json/europa-league-{season_year}",
-        ],
-        "Championship": [
-            f"https://fixturedownload.com/feed/json/championship-{season_year}",
-        ],
-        "Eredivisie": [
-            f"https://fixturedownload.com/feed/json/eredivisie-{season_year}",
-        ],
-        "NHL": [
-            f"https://fixturedownload.com/feed/json/nhl-{season_year}",
-        ],
+        "Allsvenskan": [f"https://fixturedownload.com/feed/json/allsvenskan-{cal_year}"],
+        "Bundesliga": [f"https://fixturedownload.com/feed/json/bundesliga-{season_year}"],
+        "Ligue 1": [f"https://fixturedownload.com/feed/json/ligue-1-{season_year}"],
+        "Primeira Liga": [f"https://fixturedownload.com/feed/json/primeira-liga-{season_year}"],
+        "Europa League": [f"https://fixturedownload.com/feed/json/europa-league-{season_year}"],
+        "Championship": [f"https://fixturedownload.com/feed/json/championship-{season_year}"],
+        "Eredivisie": [f"https://fixturedownload.com/feed/json/eredivisie-{season_year}"],
+        "NHL": [f"https://fixturedownload.com/feed/json/nhl-{season_year}"],
     }
 
     min_dt = window_start - timedelta(days=21)
@@ -1081,18 +1078,10 @@ def _extract_sportality_games(payload, league_name: str, min_dt: datetime, max_d
         a_names = a_info.get("names") or {}
 
         home = (
-            h_names.get("full")
-            or h_names.get("long")
-            or h_names.get("short")
-            or h_info.get("name")
-            or ""
+            h_names.get("full") or h_names.get("long") or h_names.get("short") or h_info.get("name") or ""
         ).strip()
         away = (
-            a_names.get("full")
-            or a_names.get("long")
-            or a_names.get("short")
-            or a_info.get("name")
-            or ""
+            a_names.get("full") or a_names.get("long") or a_names.get("short") or a_info.get("name") or ""
         ).strip()
 
         venue = ""
@@ -1187,7 +1176,7 @@ def parse_hockeytabeller_html(html_text: str, league_name: str, min_dt: datetime
 
 
 def fetch_swedish_hockey_fixtures(window_start: datetime, window_end: datetime) -> list:
-    """Hämtar spelscheman för SHL & HockeyAllsvenskan (Sportality API + hockeytabeller.se som reserv)."""
+    """Hämtar spelscheman för SHL & HockeyAllsvenskan."""
     min_dt = window_start - timedelta(days=14)
     max_dt = window_end + timedelta(days=1)
     fixtures = []
@@ -1314,7 +1303,7 @@ def _extract_nhl_api_games(data: dict, min_dt: datetime, max_dt: datetime) -> li
 
 
 def fetch_nhl_fixtures(window_start: datetime, window_end: datetime) -> list:
-    """Hämtar NHL-matcher (2 veckor bakåt för repriser + kommande vecka) från NHL:s öppna Web API."""
+    """Hämtar NHL-matcher från NHL:s öppna Web API."""
     min_dt = window_start - timedelta(days=14)
     max_dt = window_end + timedelta(days=1)
     fixtures = []
@@ -1403,11 +1392,7 @@ def format_enriched_title(orig_title: str, suffix: str) -> str:
 
 
 def match_fixture(title: str, desc: str, start_dt: datetime, end_dt: datetime, match_leagues: list, fixtures: list):
-    """
-    Kopplar en TV-sändning till rätt match oavsett liga/land:
-    1) Live-sändning: matchar liga + avsparkstid/nedsläpp inom sändningen + arena/lagnamn.
-    2) Repris/eftersändning: matchar liga + arena (hemmalag) -> senaste spelade hemmamatch inom 21 dagar.
-    """
+    """Kopplar en TV-sändning till rätt match (live eller repris)."""
     if not fixtures:
         return None, False
 
@@ -1418,7 +1403,6 @@ def match_fixture(title: str, desc: str, start_dt: datetime, end_dt: datetime, m
     norm_all = normalize_text(f"{title} {desc}")
     venue_team_hint = detect_team_from_venue(f"{title} {desc}")
 
-    # 1. Försök först hitta en live-match i sändningens tidsfönster
     live_candidates = []
     for fx in fixtures:
         if match_leagues and fx["league"] not in match_leagues:
@@ -1454,7 +1438,6 @@ def match_fixture(title: str, desc: str, start_dt: datetime, end_dt: datetime, m
         if best_score >= 8 or (len(live_candidates) == 1 and best_fx["league"] in match_leagues):
             return best_fx, False
 
-    # 2. Repris / eftersändning: om vi vet arenan (hemmalaget), hitta senaste hemmamatchen före sändningen
     if venue_team_hint and "live" not in title.lower():
         replay_candidates = []
         for fx in fixtures:
@@ -1503,7 +1486,6 @@ def enrich_sport_program(title: str, desc: str, start_dt: datetime, end_dt: date
 
         return title, desc, True
 
-    # Reserv: matcha arenanamn -> hemmalag om inget spelschema matchade
     team_name = detect_team_from_venue(f"{title} {desc}")
     if team_name:
         short_name = short_team_name(team_name)
@@ -1587,15 +1569,22 @@ def extract_rich_description(elem, title: str) -> str:
     return full_desc[:900]
 
 
+def safe_upsert(batch: list) -> int:
+    try:
+        supabase.table("tv_schedule").upsert(batch).execute()
+        return len(batch)
+    except Exception as exc:
+        print(f"  ! Supabase upsert-fel ({len(batch)} rader): {exc}")
+        return 0
+
+
 def main():
     now_utc = datetime.now(timezone.utc)
     window_start = now_utc - timedelta(hours=2)
     window_end = now_utc + timedelta(days=DAYS_AHEAD)
 
-    # 1. Hämta matchscheman för alla fotbolls- och hockeyligor
     fixtures = load_all_fixtures(window_start, window_end)
 
-    # 2. Ladda ner svensk XMLTV-tablå
     print(f"Laddar ner svensk TV-tablå från {EPG_URL}...")
     resp = http.get(EPG_URL, timeout=60)
     resp.raise_for_status()
@@ -1606,9 +1595,11 @@ def main():
     else:
         xml_stream = io.BytesIO(raw_bytes)
 
-    # 3. Rensa gamla program som redan slutat
     cutoff_iso = (now_utc - timedelta(hours=3)).isoformat()
-    supabase.table("tv_schedule").delete().lt("end_time", cutoff_iso).execute()
+    try:
+        supabase.table("tv_schedule").delete().lt("end_time", cutoff_iso).execute()
+    except Exception as exc:
+        print(f"  [Info] Kunde inte rensa gamla rader: {exc}")
 
     channels = {}
     records = {}
@@ -1694,13 +1685,11 @@ def main():
         for s in unmatched_samples:
             print("  -", s)
 
-    # Spara i buntar om 200
     saved = 0
     for i in range(0, len(all_rows), 200):
         batch = all_rows[i : i + 200]
-        supabase.table("tv_schedule").upsert(batch).execute()
-        saved += len(batch)
-        if saved % 1000 == 0 or saved == len(all_rows):
+        saved += safe_upsert(batch)
+        if saved % 1000 == 0 or i + 200 >= len(all_rows):
             print(f"  ... {saved}/{len(all_rows)} program sparade i Supabase")
 
     print("Klar med TV-tablån!")
